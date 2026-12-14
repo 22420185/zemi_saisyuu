@@ -1,5 +1,5 @@
 const SONG_DATABASE = [
-  // --- 一般楽曲（ジャケット選択用：9曲） ---
+  // --- 一般楽曲（ジャケット選択用プール：18曲） ---
   {
     id: "gen_01",
     type: "general",
@@ -98,6 +98,105 @@ const SONG_DATABASE = [
     coverShape: "pulse",
     audioUrl: "",
     features: { bpm: 0.56, brightness: 0.52, energy: 0.55, melody: 0.74 }
+  },
+  {
+    id: "gen_10",
+    type: "general",
+    title: "閃光のアンセム",
+    artist: "王道アニソン / ギターロック",
+    mood: "energetic",
+    coverColors: ["#f97316", "#fed7aa"],
+    coverShape: "slash",
+    audioUrl: "",
+    features: { bpm: 0.86, brightness: 0.88, energy: 0.92, melody: 0.89 }
+  },
+  {
+    id: "gen_11",
+    type: "general",
+    title: "ガラス越しの東京タワー",
+    artist: "メロウ・ネオソウル",
+    mood: "chill",
+    coverColors: ["#14b8a6", "#99f6e4"],
+    coverShape: "waves",
+    audioUrl: "",
+    features: { bpm: 0.48, brightness: 0.55, energy: 0.42, melody: 0.78 }
+  },
+  {
+    id: "gen_12",
+    type: "general",
+    title: "零度の静寂",
+    artist: "ポストロック / インスト",
+    mood: "emotional",
+    coverColors: ["#64748b", "#cbd5e1"],
+    coverShape: "orbit",
+    audioUrl: "",
+    features: { bpm: 0.38, brightness: 0.32, energy: 0.45, melody: 0.84 }
+  },
+  {
+    id: "gen_13",
+    type: "general",
+    title: "Hyper Pop Candy",
+    artist: "K-POP / ハイパーポップ",
+    mood: "energetic",
+    coverColors: ["#d946ef", "#f5d0fe"],
+    coverShape: "circles",
+    audioUrl: "",
+    features: { bpm: 0.82, brightness: 0.92, energy: 0.88, melody: 0.80 }
+  },
+  {
+    id: "gen_14",
+    type: "general",
+    title: "錆びた駅のホームで",
+    artist: "叙情派インディーロック",
+    mood: "emotional",
+    coverColors: ["#4f46e5", "#c7d2fe"],
+    coverShape: "grid",
+    audioUrl: "",
+    features: { bpm: 0.58, brightness: 0.48, energy: 0.64, melody: 0.93 }
+  },
+  {
+    id: "gen_15",
+    type: "general",
+    title: "Overload System",
+    artist: "デジタルハードコア / EDM",
+    mood: "intense",
+    coverColors: ["#dc2626", "#fecaca"],
+    coverShape: "pulse",
+    audioUrl: "",
+    features: { bpm: 0.95, brightness: 0.84, energy: 0.98, melody: 0.62 }
+  },
+  {
+    id: "gen_16",
+    type: "general",
+    title: "朝露のボタニカル",
+    artist: "アンビエント・ピアノ",
+    mood: "chill",
+    coverColors: ["#059669", "#a7f3d0"],
+    coverShape: "leaf",
+    audioUrl: "",
+    features: { bpm: 0.34, brightness: 0.58, energy: 0.28, melody: 0.88 }
+  },
+  {
+    id: "gen_17",
+    type: "general",
+    title: "星屑のダンスフロア",
+    artist: "フューチャーファンク / ディスコ",
+    mood: "energetic",
+    coverColors: ["#eab308", "#fef08a"],
+    coverShape: "prism",
+    audioUrl: "",
+    features: { bpm: 0.74, brightness: 0.86, energy: 0.82, melody: 0.79 }
+  },
+  {
+    id: "gen_18",
+    type: "general",
+    title: "終電後のプラネタリウム",
+    artist: "ドリームポップ / シューゲイザー",
+    mood: "emotional",
+    coverColors: ["#2563eb", "#bfdbfe"],
+    coverShape: "moon",
+    audioUrl: "",
+    features: { bpm: 0.46, brightness: 0.44, energy: 0.52, melody: 0.87 }
   },
 
   // --- 未知のゲーム音楽（推薦対象：8曲） ---
