@@ -1,5 +1,5 @@
 const SONG_DATABASE = [
-  // --- 一般楽曲（ジャケット選択用プール：18曲・ジャンル表記なし） ---
+  // --- 一般楽曲（ジャケット選択用プール：24曲） ---
   {
     id: "gen_01",
     type: "general",
@@ -179,6 +179,66 @@ const SONG_DATABASE = [
     coverShape: "moon",
     audioUrl: "",
     features: { bpm: 0.46, brightness: 0.44, energy: 0.52, melody: 0.87 }
+  },
+  {
+    id: "gen_19",
+    type: "general",
+    title: "白昼夢のサイダー",
+    mood: "energetic",
+    coverColors: ["#06b6d4", "#cffafe"],
+    coverShape: "orbit",
+    audioUrl: "",
+    features: { bpm: 0.72, brightness: 0.90, energy: 0.76, melody: 0.88 }
+  },
+  {
+    id: "gen_20",
+    type: "general",
+    title: "琥珀色のレコード",
+    mood: "chill",
+    coverColors: ["#d97706", "#fde68a"],
+    coverShape: "circles",
+    audioUrl: "",
+    features: { bpm: 0.36, brightness: 0.46, energy: 0.30, melody: 0.76 }
+  },
+  {
+    id: "gen_21",
+    type: "general",
+    title: "閃光ノイズ",
+    mood: "intense",
+    coverColors: ["#7c3aed", "#ddd6fe"],
+    coverShape: "slash",
+    audioUrl: "",
+    features: { bpm: 0.91, brightness: 0.80, energy: 0.94, melody: 0.66 }
+  },
+  {
+    id: "gen_22",
+    type: "general",
+    title: "水面のプリズム",
+    mood: "emotional",
+    coverColors: ["#0284c7", "#bae6fd"],
+    coverShape: "prism",
+    audioUrl: "",
+    features: { bpm: 0.44, brightness: 0.56, energy: 0.44, melody: 0.90 }
+  },
+  {
+    id: "gen_23",
+    type: "general",
+    title: "夜明けのハイウェイ",
+    mood: "energetic",
+    coverColors: ["#e11d48", "#fecdd3"],
+    coverShape: "pulse",
+    audioUrl: "",
+    features: { bpm: 0.80, brightness: 0.82, energy: 0.84, melody: 0.82 }
+  },
+  {
+    id: "gen_24",
+    type: "general",
+    title: "静かな森の雨音",
+    mood: "chill",
+    coverColors: ["#16a34a", "#bbf7d0"],
+    coverShape: "waves",
+    audioUrl: "",
+    features: { bpm: 0.28, brightness: 0.40, energy: 0.22, melody: 0.70 }
   },
 
   // --- 未知のゲーム音楽（推薦対象：8曲） ---
