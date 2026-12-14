@@ -13,7 +13,6 @@ let synthTimer = null;
 const generalSongs = SONG_DATABASE.filter(s => s.type === "general");
 const gameSongs = SONG_DATABASE.filter(s => s.type === "game");
 
-// 各音楽アプリ連携時の抽出履歴プリセット
 const APP_PRESETS = {
   spotify: {
     name: "Spotify",
@@ -106,36 +105,50 @@ function init() {
   });
 }
 
-// 上部スワイプ・タップ切替ロジック
+// 上部スワイプ・タップ切替ロジック（左右どちらの方向でも反応）
 function setupSwipeSwitcher() {
   const switchEl = document.getElementById("swipe-switch");
+  if (!switchEl) return;
+
   const tabs = switchEl.querySelectorAll(".swipe-tab");
   let startX = 0;
-  let isDragging = false;
+  let isPointerDown = false;
+  let hasSwiped = false;
 
   tabs.forEach(tab => {
-    tab.onclick = () => setInputMode(tab.dataset.mode);
+    tab.addEventListener("click", () => {
+      if (hasSwiped) {
+        hasSwiped = false;
+        return;
+      }
+      setInputMode(tab.dataset.mode);
+    });
   });
 
   switchEl.addEventListener("pointerdown", e => {
     startX = e.clientX;
-    isDragging = true;
+    isPointerDown = true;
+    hasSwiped = false;
   });
 
-  switchEl.addEventListener("pointermove", e => {
-    if (!isDragging) return;
+  window.addEventListener("pointermove", e => {
+    if (!isPointerDown || hasSwiped) return;
     const diffX = e.clientX - startX;
-    if (diffX > 24 && inputMode === "jacket") {
-      setInputMode("app");
-      isDragging = false;
-    } else if (diffX < -24 && inputMode === "app") {
-      setInputMode("jacket");
-      isDragging = false;
+    if (Math.abs(diffX) > 22) {
+      hasSwiped = true;
+      isPointerDown = false;
+      const nextMode = inputMode === "jacket" ? "app" : "jacket";
+      setInputMode(nextMode);
     }
   });
 
-  switchEl.addEventListener("pointerup", () => { isDragging = false; });
-  switchEl.addEventListener("pointercancel", () => { isDragging = false; });
+  window.addEventListener("pointerup", () => {
+    isPointerDown = false;
+  });
+
+  window.addEventListener("pointercancel", () => {
+    isPointerDown = false;
+  });
 }
 
 function setInputMode(mode) {
@@ -155,7 +168,6 @@ function setInputMode(mode) {
   document.getElementById("view-app").classList.toggle("hidden", mode !== "app");
 }
 
-// ジャケットパネル描画
 function renderAlbumGrid() {
   const gridEl = document.getElementById("album-grid");
   generalSongs.forEach(song => {
@@ -199,7 +211,6 @@ function updateSelectionUI() {
   document.getElementById("btn-generate-jacket").textContent = `選択した${count}曲からミックスを作成`;
 }
 
-// 音楽アプリ連携フロー
 function setupAppSync() {
   const serviceCards = document.querySelectorAll(".service-card");
   serviceCards.forEach(card => {
