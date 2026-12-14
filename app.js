@@ -9,7 +9,6 @@ let synthTimer = null;
 const generalSongs = SONG_DATABASE.filter(s => s.type === "general");
 const gameSongs = SONG_DATABASE.filter(s => s.type === "game");
 
-// 初期化：一般楽曲チップの描画
 function init() {
   const listEl = document.getElementById("general-song-list");
   generalSongs.forEach(song => {
@@ -21,7 +20,6 @@ function init() {
     listEl.appendChild(btn);
   });
 
-  // A/B実験モード切替イベント
   document.querySelectorAll(".mode-btn").forEach(btn => {
     btn.onclick = () => switchExperimentMode(btn.dataset.mode);
   });
@@ -37,13 +35,13 @@ function init() {
   document.getElementById("btn-next").onclick = () => changeTrack(1);
   document.getElementById("btn-hook").onclick = () => {
     document.getElementById("game-reveal-card").classList.remove("hidden");
-    showToast(`ログ記録: [${currentMode}条件] ゲーム情報を展開`);
+    showToast(`ログ記録：[条件${currentMode}] ゲーム情報を展開`);
   };
 
   document.querySelectorAll(".metric-btn").forEach(btn => {
     btn.onclick = () => {
       const track = playlist[currentIndex];
-      showToast(`行動指標記録: 「${track.gameTitle}」で【${btn.dataset.action}】`);
+      showToast(`行動指標記録：「${track.gameTitle}」で【${btn.dataset.action}】`);
     };
   });
 }
@@ -60,7 +58,6 @@ function toggleSong(id, btn) {
   }
 }
 
-// コサイン類似度計算
 function cosineSimilarity(vecA, vecB) {
   const keys = Object.keys(vecA);
   let dot = 0, normA = 0, normB = 0;
@@ -72,20 +69,17 @@ function cosineSimilarity(vecA, vecB) {
   return dot / (Math.sqrt(normA) * Math.sqrt(normB));
 }
 
-// ユーザー好みに基づくミックスプレイリスト生成
 function buildPlaylist() {
   const mood = document.querySelector('input[name="mood"]:checked').value;
   const instPref = document.querySelector('input[name="inst"]:checked').value;
 
   const pickedGenerals = generalSongs.filter(s => selectedGeneralIds.includes(s.id));
 
-  // 選択曲の平均特徴量ベクトル算出
   const userVec = { bpm: 0, brightness: 0, energy: 0, melody: 0 };
   pickedGenerals.forEach(s => {
     Object.keys(userVec).forEach(k => userVec[k] += s.features[k] / pickedGenerals.length);
   });
 
-  // ゲーム音楽のスコアリング（類似度 ＋ 気分一致 ＋ インスト耐性補正）
   const scoredGames = gameSongs.map(game => {
     let sim = cosineSimilarity(userVec, game.features);
     if (game.mood === mood) sim += 0.08;
@@ -94,7 +88,6 @@ function buildPlaylist() {
     return { ...game, score: sim, matchPercent };
   }).sort((a, b) => b.score - a.score);
 
-  // 既知曲と未知ゲーム曲を交互にミックス（最大6曲）
   const topGames = scoredGames.slice(0, 4);
   playlist = [];
   const maxLen = Math.max(pickedGenerals.length, topGames.length);
@@ -116,8 +109,9 @@ function renderPlaylist() {
   playlist.forEach((track, idx) => {
     const li = document.createElement("li");
     li.className = "playlist-item" + (idx === currentIndex ? " active" : "");
-    const tag = track.type === "game" ? `🎮 未知ゲーム (${track.matchPercent}%)` : "🎵 あなたの好きな曲";
-    li.innerHTML = `<span>${idx + 1}. ${track.title}</span><small>${tag}</small>`;
+    const pillClass = track.type === "game" ? "game" : "known";
+    const pillText = track.type === "game" ? `未知ゲーム ${track.matchPercent}%` : "ユーザーの好きな曲";
+    li.innerHTML = `<span class="track-row-title">${idx + 1}. ${track.title}</span><span class="track-row-pill ${pillClass}">${pillText}</span>`;
     li.onclick = () => loadTrack(idx, true);
     ul.appendChild(li);
   });
@@ -145,20 +139,19 @@ function loadTrack(idx, autoPlay = false) {
     typeBadge.classList.remove("known");
     simBadge.classList.remove("hidden");
     simBadge.textContent = `感性マッチ度 ${track.matchPercent}%`;
-    bridgeEl.textContent = "あなたの選曲と音の雰囲気・エネルギー傾向が近い未知のゲーム曲です";
+    bridgeEl.textContent = "ユーザーの好きな曲と音の雰囲気・エネルギー傾向が近い1曲です";
     hookBtn.classList.remove("hidden");
 
-    // A/B両方のDOMにデータをセット
     document.getElementById("game-title-a").textContent = track.gameTitle;
     document.getElementById("game-title-b").textContent = track.gameTitle;
     document.getElementById("game-ss-b").src = track.imageUrl;
     document.getElementById("game-scene-b").textContent = track.sceneCopy;
     document.getElementById("game-tags-b").innerHTML = track.genreTags.map(t => `<span>#${t}</span>`).join("");
   } else {
-    typeBadge.textContent = "既知の好きな曲";
+    typeBadge.textContent = "ユーザーの好きな曲";
     typeBadge.classList.add("known");
     simBadge.classList.add("hidden");
-    bridgeEl.textContent = "プレイリストに安心感と自然な流れを作るベース楽曲";
+    bridgeEl.textContent = "プレイリストの基準となる既知の楽曲";
     hookBtn.classList.add("hidden");
   }
 
@@ -167,14 +160,13 @@ function loadTrack(idx, autoPlay = false) {
   if (autoPlay) startAudio(track);
 }
 
-// 実験モード（A/B）の切り替え反映
 function switchExperimentMode(mode) {
   currentMode = mode;
   document.querySelectorAll(".mode-btn").forEach(b => {
     b.classList.toggle("active", b.dataset.mode === mode);
   });
   document.getElementById("current-mode-badge").textContent =
-    mode === "A" ? "現在：条件A（曲名・作品名のみ）" : "現在：条件B（提案UI）";
+    mode === "A" ? "条件A：作品名のみ表示中" : "条件B：提案UI表示中";
   applyModeVisibility();
   showToast(`実験UIを「条件${mode}」に切り替えました`);
 }
@@ -189,7 +181,6 @@ function changeTrack(dir) {
   loadTrack(next, isPlaying);
 }
 
-// 再生制御（MP3があれば実再生、なければWeb Audio APIで雰囲気プレビュー音を鳴らす）
 function togglePlay() {
   if (isPlaying) stopAudio();
   else startAudio(playlist[currentIndex]);
@@ -197,7 +188,8 @@ function togglePlay() {
 
 function startAudio(track) {
   isPlaying = true;
-  document.getElementById("btn-play").textContent = "⏸ 一時停止";
+  document.getElementById("play-label").textContent = "一時停止";
+  document.getElementById("play-icon").innerHTML = `<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>`;
   document.getElementById("visualizer").classList.add("playing");
 
   const audioEl = document.getElementById("audio-player");
@@ -207,7 +199,6 @@ function startAudio(track) {
     return;
   }
 
-  // MP3未設定時のデモ用シンセプレビュー音
   if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   const baseFreq = track.mood === "intense" ? 220 : track.mood === "energetic" ? 261.63 : 196;
   const intervals = track.mood === "emotional" ? [1, 1.2, 1.5, 1.8] : [1, 1.25, 1.5, 2];
@@ -230,7 +221,8 @@ function startAudio(track) {
 
 function stopAudio() {
   isPlaying = false;
-  document.getElementById("btn-play").textContent = "▶ 試聴する（プレビュー）";
+  document.getElementById("play-label").textContent = "試聴する";
+  document.getElementById("play-icon").innerHTML = `<polygon points="5 3 19 12 5 21 5 3"/>`;
   document.getElementById("visualizer").classList.remove("playing");
   const audioEl = document.getElementById("audio-player");
   audioEl.pause();
