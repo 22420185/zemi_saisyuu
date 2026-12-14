@@ -4,13 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>一耳惚れMix | ゲーム音楽発見支援プロトタイプ</title>
-  <link rel="stylesheet" href="style.css?v=4" />
+  <link rel="stylesheet" href="style.css?v=5" />
 </head>
 <body>
   <main class="page-wrapper">
     <!-- STEP 1: 起動画面（上部スワイプ切替 ＋ 1画面フィット3×3） -->
     <section id="step-input" class="input-stage">
-      <!-- 起動時のみ表示されるスワイプ切替バー -->
       <div class="mode-switcher-wrap">
         <div id="swipe-switch" class="swipe-switch" role="tablist" aria-label="選曲方法の切り替え">
           <div id="swipe-thumb" class="swipe-thumb"></div>
@@ -88,13 +87,11 @@
             </button>
           </div>
 
-          <!-- 連携ローディング表示 -->
           <div id="sync-loading" class="sync-loading hidden">
             <div class="spinner"></div>
             <p id="sync-loading-text">再生履歴から音響特徴量を解析しています...</p>
           </div>
 
-          <!-- 連携完了・自動抽出された履歴プレビュー -->
           <div id="sync-result" class="sync-result hidden">
             <div class="sync-result-header">
               <span id="synced-service-badge" class="synced-badge">Spotify 連携済み</span>
@@ -109,7 +106,6 @@
 
     <!-- STEP 2: プレイリスト再生 ＆ 並列スライドパネル -->
     <section id="step-player" class="player-workspace hidden">
-      <!-- 左側：メインプレイヤーカード -->
       <div class="card player-main">
         <div class="player-top">
           <button id="btn-back" class="ghost-btn">
@@ -119,7 +115,6 @@
           <span id="source-mode-badge" class="workspace-badge">ジャケット選曲モード</span>
         </div>
 
-        <!-- 再生中エリア -->
         <div class="now-playing">
           <div class="track-meta">
             <span id="track-type-badge" class="type-badge">未知のゲーム音楽</span>
@@ -153,7 +148,6 @@
           </button>
         </div>
 
-        <!-- プレイリスト一覧 -->
         <div class="playlist-section">
           <div class="playlist-header">
             <h3>生成されたミックスプレイリスト</h3>
@@ -163,10 +157,8 @@
         </div>
       </div>
 
-      <!-- スマホ表示用の背景オーバーレイ -->
       <div id="drawer-backdrop" class="drawer-backdrop"></div>
 
-      <!-- 右側：ぬっと出てくるゲーム詳細パネル -->
       <aside id="game-drawer" class="game-drawer" aria-label="ゲーム詳細情報">
         <div class="game-drawer-inner">
           <div class="drawer-header">
@@ -205,7 +197,7 @@
 
   <div id="toast" class="toast hidden"></div>
   <audio id="audio-player"></audio>
-  <script src="data.js?v=4"></script>
-  <script src="app.js?v=4"></script>
+  <script src="data.js?v=5"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>
