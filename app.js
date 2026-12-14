@@ -9,16 +9,59 @@ let synthTimer = null;
 const generalSongs = SONG_DATABASE.filter(s => s.type === "general");
 const gameSongs = SONG_DATABASE.filter(s => s.type === "game");
 
+// ジャケットアートワーク用の幾何学SVG生成
+function createCoverSvg(song) {
+  const [c1, c2] = song.coverColors || ["#3b82f6", "#93c5fd"];
+  const gradId = `grad_${song.id}`;
+  const shapes = {
+    orbit: `<circle cx="100" cy="100" r="56" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2"/><circle cx="142" cy="62" r="14" fill="rgba(255,255,255,0.85)"/>`,
+    slash: `<polygon points="40,160 130,30 165,30 75,160" fill="rgba(255,255,255,0.35)"/>`,
+    waves: `<path d="M0,120 Q50,90 100,120 T200,120 L200,200 L0,200 Z" fill="rgba(255,255,255,0.35)"/><path d="M0,145 Q50,115 100,145 T200,145 L200,200 L0,200 Z" fill="rgba(255,255,255,0.3)"/>`,
+    circles: `<circle cx="75" cy="95" r="38" fill="rgba(255,255,255,0.35)"/><circle cx="125" cy="115" r="32" fill="rgba(255,255,255,0.45)"/>`,
+    grid: `<rect x="42" y="42" width="50" height="50" rx="8" fill="rgba(255,255,255,0.4)"/><rect x="108" y="108" width="50" height="50" rx="8" fill="rgba(255,255,255,0.4)"/>`,
+    prism: `<polygon points="100,36 164,152 36,152" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="3"/>`,
+    leaf: `<circle cx="100" cy="100" r="46" fill="rgba(255,255,255,0.3)"/><circle cx="100" cy="100" r="18" fill="rgba(255,255,255,0.75)"/>`,
+    moon: `<circle cx="105" cy="95" r="44" fill="rgba(255,255,255,0.65)"/><circle cx="122" cy="82" r="36" fill="${c1}"/>`,
+    pulse: `<rect x="48" y="80" width="12" height="40" rx="6" fill="rgba(255,255,255,0.6)"/><rect x="74" y="56" width="12" height="88" rx="6" fill="rgba(255,255,255,0.8)"/><rect x="100" y="70" width="12" height="60" rx="6" fill="rgba(255,255,255,0.6)"/><rect x="126" y="48" width="12" height="104" rx="6" fill="rgba(255,255,255,0.8)"/>`
+  };
+  const art = shapes[song.coverShape] || shapes.orbit;
+  return `
+    <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="${c1}" />
+          <stop offset="100%" stop-color="${c2}" />
+        </linearGradient>
+      </defs>
+      <rect width="200" height="200" fill="url(#${gradId})" />
+      ${art}
+    </svg>
+  `;
+}
+
 function init() {
-  const listEl = document.getElementById("general-song-list");
+  const gridEl = document.getElementById("album-grid");
   generalSongs.forEach(song => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "song-chip" + (selectedGeneralIds.includes(song.id) ? " selected" : "");
-    btn.innerHTML = `<strong>${song.title}</strong><small>${song.artist}</small>`;
-    btn.onclick = () => toggleSong(song.id, btn);
-    listEl.appendChild(btn);
+    const tile = document.createElement("button");
+    tile.type = "button";
+    tile.className = "album-tile" + (selectedGeneralIds.includes(song.id) ? " selected" : "");
+    tile.innerHTML = `
+      <div class="album-art">
+        ${createCoverSvg(song)}
+        <span class="check-badge" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </span>
+      </div>
+      <div class="album-meta">
+        <strong class="album-title">${song.title}</strong>
+        <small class="album-artist">${song.artist}</small>
+      </div>
+    `;
+    tile.onclick = () => toggleSong(song.id, tile);
+    gridEl.appendChild(tile);
   });
+
+  updateSelectionUI();
 
   document.getElementById("btn-generate").onclick = buildPlaylist;
   document.getElementById("btn-back").onclick = () => {
@@ -32,7 +75,6 @@ function init() {
   document.getElementById("btn-prev").onclick = () => changeTrack(-1);
   document.getElementById("btn-next").onclick = () => changeTrack(1);
 
-  // ゲーム詳細パネルの開閉トグル
   document.getElementById("btn-hook").onclick = () => {
     if (isDrawerOpen) {
       closeDrawer();
@@ -53,6 +95,25 @@ function init() {
   });
 }
 
+function toggleSong(id, tile) {
+  if (selectedGeneralIds.includes(id)) {
+    if (selectedGeneralIds.length <= 1) return showToast("最低1曲は選択してください");
+    selectedGeneralIds = selectedGeneralIds.filter(item => item !== id);
+    tile.classList.remove("selected");
+  } else {
+    if (selectedGeneralIds.length >= 4) return showToast("最大4曲まで選択できます");
+    selectedGeneralIds.push(id);
+    tile.classList.add("selected");
+  }
+  updateSelectionUI();
+}
+
+function updateSelectionUI() {
+  const count = selectedGeneralIds.length;
+  document.getElementById("selection-counter").textContent = `${count} / 4 選択中`;
+  document.getElementById("btn-generate").textContent = `選択した${count}曲からミックスを作成`;
+}
+
 function openDrawer() {
   isDrawerOpen = true;
   document.getElementById("step-player").classList.add("is-open");
@@ -69,18 +130,6 @@ function closeDrawer() {
   document.getElementById("hook-btn-label").textContent = "この曲が使われているゲームを見る";
 }
 
-function toggleSong(id, btn) {
-  if (selectedGeneralIds.includes(id)) {
-    if (selectedGeneralIds.length <= 1) return showToast("最低1曲は選択してください");
-    selectedGeneralIds = selectedGeneralIds.filter(item => item !== id);
-    btn.classList.remove("selected");
-  } else {
-    if (selectedGeneralIds.length >= 3) return showToast("最大3曲まで選択できます");
-    selectedGeneralIds.push(id);
-    btn.classList.add("selected");
-  }
-}
-
 function cosineSimilarity(vecA, vecB) {
   const keys = Object.keys(vecA);
   let dot = 0, normA = 0, normB = 0;
@@ -93,25 +142,26 @@ function cosineSimilarity(vecA, vecB) {
 }
 
 function buildPlaylist() {
-  const mood = document.querySelector('input[name="mood"]:checked').value;
-  const instPref = document.querySelector('input[name="inst"]:checked').value;
-
   const pickedGenerals = generalSongs.filter(s => selectedGeneralIds.includes(s.id));
 
+  // 選択されたジャケット曲から平均特徴量と代表ムードを自動計算
   const userVec = { bpm: 0, brightness: 0, energy: 0, melody: 0 };
+  const moodCounts = {};
   pickedGenerals.forEach(s => {
     Object.keys(userVec).forEach(k => userVec[k] += s.features[k] / pickedGenerals.length);
+    moodCounts[s.mood] = (moodCounts[s.mood] || 0) + 1;
   });
 
   const scoredGames = gameSongs.map(game => {
     let sim = cosineSimilarity(userVec, game.features);
-    if (game.mood === mood) sim += 0.08;
-    if (instPref === "low" && game.features.melody >= 0.85) sim += 0.05;
+    if (moodCounts[game.mood]) {
+      sim += 0.06 * (moodCounts[game.mood] / pickedGenerals.length);
+    }
     const matchPercent = Math.min(99, Math.round(sim * 95));
     return { ...game, score: sim, matchPercent };
   }).sort((a, b) => b.score - a.score);
 
-  const topGames = scoredGames.slice(0, 4);
+  const topGames = scoredGames.slice(0, Math.max(3, pickedGenerals.length));
   playlist = [];
   const maxLen = Math.max(pickedGenerals.length, topGames.length);
   for (let i = 0; i < maxLen; i++) {
@@ -160,10 +210,9 @@ function loadTrack(idx, autoPlay = false) {
     typeBadge.classList.remove("known");
     simBadge.classList.remove("hidden");
     simBadge.textContent = `感性マッチ度 ${track.matchPercent}%`;
-    bridgeEl.textContent = "ユーザーの好きな曲と音の雰囲気・エネルギー傾向が近い1曲です";
+    bridgeEl.textContent = "選択したジャケット曲と音の雰囲気・テンポが近い1曲です";
     hookBtn.classList.remove("hidden");
 
-    // 右側パネルのデータを更新
     document.getElementById("game-title").textContent = track.gameTitle;
     document.getElementById("drawer-track-name").textContent = track.title;
     document.getElementById("game-ss").src = track.imageUrl;
