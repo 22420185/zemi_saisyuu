@@ -1,4 +1,8 @@
+let inputMode = "jacket"; // "jacket" or "app"
 let selectedGeneralIds = ["gen_01", "gen_03"];
+let syncedServiceInfo = null;
+let syncedTrackIds = [];
+
 let playlist = [];
 let currentIndex = 0;
 let isPlaying = false;
@@ -9,10 +13,28 @@ let synthTimer = null;
 const generalSongs = SONG_DATABASE.filter(s => s.type === "general");
 const gameSongs = SONG_DATABASE.filter(s => s.type === "game");
 
-// ジャケットアートワーク用の幾何学SVG生成
+// 各音楽アプリ連携時の抽出履歴プリセット
+const APP_PRESETS = {
+  spotify: {
+    name: "Spotify",
+    ids: ["gen_01", "gen_05", "gen_09"],
+    counts: ["直近30日で 28回再生", "直近30日で 19回再生", "お気に入り登録済み"]
+  },
+  apple: {
+    name: "Apple Music",
+    ids: ["gen_03", "gen_07", "gen_08"],
+    counts: ["ヘビーローテーション", "直近30日で 22回再生", "ライブラリ追加済み"]
+  },
+  youtube: {
+    name: "YouTube Music",
+    ids: ["gen_01", "gen_02", "gen_06"],
+    counts: ["高評価した音楽", "マイミックス上位", "直近30日で 31回再生"]
+  }
+};
+
 function createCoverSvg(song) {
   const [c1, c2] = song.coverColors || ["#3b82f6", "#93c5fd"];
-  const gradId = `grad_${song.id}`;
+  const gradId = `grad_${song.id}_${Math.random().toString(36).slice(2, 6)}`;
   const shapes = {
     orbit: `<circle cx="100" cy="100" r="56" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2"/><circle cx="142" cy="62" r="14" fill="rgba(255,255,255,0.85)"/>`,
     slash: `<polygon points="40,160 130,30 165,30 75,160" fill="rgba(255,255,255,0.35)"/>`,
@@ -40,30 +62,19 @@ function createCoverSvg(song) {
 }
 
 function init() {
-  const gridEl = document.getElementById("album-grid");
-  generalSongs.forEach(song => {
-    const tile = document.createElement("button");
-    tile.type = "button";
-    tile.className = "album-tile" + (selectedGeneralIds.includes(song.id) ? " selected" : "");
-    tile.innerHTML = `
-      <div class="album-art">
-        ${createCoverSvg(song)}
-        <span class="check-badge" aria-hidden="true">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-        </span>
-      </div>
-      <div class="album-meta">
-        <strong class="album-title">${song.title}</strong>
-        <small class="album-artist">${song.artist}</small>
-      </div>
-    `;
-    tile.onclick = () => toggleSong(song.id, tile);
-    gridEl.appendChild(tile);
-  });
+  setupSwipeSwitcher();
+  renderAlbumGrid();
+  setupAppSync();
 
-  updateSelectionUI();
+  document.getElementById("btn-generate-jacket").onclick = () => {
+    buildPlaylist(selectedGeneralIds, "ジャケット選曲モード");
+  };
 
-  document.getElementById("btn-generate").onclick = buildPlaylist;
+  document.getElementById("btn-generate-app").onclick = () => {
+    if (!syncedTrackIds.length) return;
+    buildPlaylist(syncedTrackIds, `${syncedServiceInfo.name} 連携モード`);
+  };
+
   document.getElementById("btn-back").onclick = () => {
     stopAudio();
     closeDrawer();
@@ -95,6 +106,80 @@ function init() {
   });
 }
 
+// 上部スワイプ・タップ切替ロジック
+function setupSwipeSwitcher() {
+  const switchEl = document.getElementById("swipe-switch");
+  const tabs = switchEl.querySelectorAll(".swipe-tab");
+  let startX = 0;
+  let isDragging = false;
+
+  tabs.forEach(tab => {
+    tab.onclick = () => setInputMode(tab.dataset.mode);
+  });
+
+  switchEl.addEventListener("pointerdown", e => {
+    startX = e.clientX;
+    isDragging = true;
+  });
+
+  switchEl.addEventListener("pointermove", e => {
+    if (!isDragging) return;
+    const diffX = e.clientX - startX;
+    if (diffX > 24 && inputMode === "jacket") {
+      setInputMode("app");
+      isDragging = false;
+    } else if (diffX < -24 && inputMode === "app") {
+      setInputMode("jacket");
+      isDragging = false;
+    }
+  });
+
+  switchEl.addEventListener("pointerup", () => { isDragging = false; });
+  switchEl.addEventListener("pointercancel", () => { isDragging = false; });
+}
+
+function setInputMode(mode) {
+  if (inputMode === mode) return;
+  inputMode = mode;
+
+  const switchEl = document.getElementById("swipe-switch");
+  switchEl.classList.toggle("is-app", mode === "app");
+
+  switchEl.querySelectorAll(".swipe-tab").forEach(tab => {
+    const active = tab.dataset.mode === mode;
+    tab.classList.toggle("active", active);
+    tab.setAttribute("aria-selected", active ? "true" : "false");
+  });
+
+  document.getElementById("view-jacket").classList.toggle("hidden", mode !== "jacket");
+  document.getElementById("view-app").classList.toggle("hidden", mode !== "app");
+}
+
+// ジャケットパネル描画
+function renderAlbumGrid() {
+  const gridEl = document.getElementById("album-grid");
+  generalSongs.forEach(song => {
+    const tile = document.createElement("button");
+    tile.type = "button";
+    tile.className = "album-tile" + (selectedGeneralIds.includes(song.id) ? " selected" : "");
+    tile.innerHTML = `
+      <div class="album-art">
+        ${createCoverSvg(song)}
+        <span class="check-badge" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </span>
+      </div>
+      <div class="album-meta">
+        <strong class="album-title">${song.title}</strong>
+        <small class="album-artist">${song.artist}</small>
+      </div>
+    `;
+    tile.onclick = () => toggleSong(song.id, tile);
+    gridEl.appendChild(tile);
+  });
+  updateSelectionUI();
+}
+
 function toggleSong(id, tile) {
   if (selectedGeneralIds.includes(id)) {
     if (selectedGeneralIds.length <= 1) return showToast("最低1曲は選択してください");
@@ -111,7 +196,57 @@ function toggleSong(id, tile) {
 function updateSelectionUI() {
   const count = selectedGeneralIds.length;
   document.getElementById("selection-counter").textContent = `${count} / 4 選択中`;
-  document.getElementById("btn-generate").textContent = `選択した${count}曲からミックスを作成`;
+  document.getElementById("btn-generate-jacket").textContent = `選択した${count}曲からミックスを作成`;
+}
+
+// 音楽アプリ連携フロー
+function setupAppSync() {
+  const serviceCards = document.querySelectorAll(".service-card");
+  serviceCards.forEach(card => {
+    card.onclick = () => {
+      const key = card.dataset.service;
+      const preset = APP_PRESETS[key];
+      if (!preset) return;
+
+      serviceCards.forEach(c => c.classList.remove("active"));
+      card.classList.add("active");
+
+      const loadingEl = document.getElementById("sync-loading");
+      const resultEl = document.getElementById("sync-result");
+      resultEl.classList.add("hidden");
+      loadingEl.classList.remove("hidden");
+      document.getElementById("sync-loading-text").textContent = `${preset.name} の再生履歴・音響傾向を読み取っています...`;
+
+      setTimeout(() => {
+        loadingEl.classList.add("hidden");
+        syncedServiceInfo = preset;
+        syncedTrackIds = preset.ids;
+
+        document.getElementById("synced-service-badge").textContent = `${preset.name} 連携済み`;
+        const listEl = document.getElementById("synced-track-list");
+        listEl.innerHTML = "";
+
+        preset.ids.forEach((id, idx) => {
+          const song = generalSongs.find(s => s.id === id);
+          if (!song) return;
+          const row = document.createElement("div");
+          row.className = "synced-track-row";
+          row.innerHTML = `
+            <div class="synced-mini-cover">${createCoverSvg(song)}</div>
+            <div class="synced-track-meta">
+              <strong>${song.title}</strong>
+              <small>${song.artist}</small>
+            </div>
+            <span class="synced-play-count">${preset.counts[idx]}</span>
+          `;
+          listEl.appendChild(row);
+        });
+
+        resultEl.classList.remove("hidden");
+        showToast(`${preset.name} からよく聴く${preset.ids.length}曲を取得しました`);
+      }, 650);
+    };
+  });
 }
 
 function openDrawer() {
@@ -141,10 +276,9 @@ function cosineSimilarity(vecA, vecB) {
   return dot / (Math.sqrt(normA) * Math.sqrt(normB));
 }
 
-function buildPlaylist() {
-  const pickedGenerals = generalSongs.filter(s => selectedGeneralIds.includes(s.id));
+function buildPlaylist(sourceIds, modeLabel) {
+  const pickedGenerals = generalSongs.filter(s => sourceIds.includes(s.id));
 
-  // 選択されたジャケット曲から平均特徴量と代表ムードを自動計算
   const userVec = { bpm: 0, brightness: 0, energy: 0, melody: 0 };
   const moodCounts = {};
   pickedGenerals.forEach(s => {
@@ -171,6 +305,7 @@ function buildPlaylist() {
 
   currentIndex = 0;
   closeDrawer();
+  document.getElementById("source-mode-badge").textContent = modeLabel;
   document.getElementById("step-input").classList.add("hidden");
   document.getElementById("step-player").classList.remove("hidden");
   renderPlaylist();
@@ -210,7 +345,7 @@ function loadTrack(idx, autoPlay = false) {
     typeBadge.classList.remove("known");
     simBadge.classList.remove("hidden");
     simBadge.textContent = `感性マッチ度 ${track.matchPercent}%`;
-    bridgeEl.textContent = "選択したジャケット曲と音の雰囲気・テンポが近い1曲です";
+    bridgeEl.textContent = "入力された好みの曲と音の雰囲気・テンポが近い1曲です";
     hookBtn.classList.remove("hidden");
 
     document.getElementById("game-title").textContent = track.gameTitle;
