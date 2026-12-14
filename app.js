@@ -1,8 +1,8 @@
 let selectedGeneralIds = ["gen_01", "gen_03"];
-let currentMode = "B"; // "A" or "B"
 let playlist = [];
 let currentIndex = 0;
 let isPlaying = false;
+let isDrawerOpen = false;
 let audioCtx = null;
 let synthTimer = null;
 
@@ -20,23 +20,30 @@ function init() {
     listEl.appendChild(btn);
   });
 
-  document.querySelectorAll(".mode-btn").forEach(btn => {
-    btn.onclick = () => switchExperimentMode(btn.dataset.mode);
-  });
-
   document.getElementById("btn-generate").onclick = buildPlaylist;
   document.getElementById("btn-back").onclick = () => {
     stopAudio();
+    closeDrawer();
     document.getElementById("step-player").classList.add("hidden");
     document.getElementById("step-input").classList.remove("hidden");
   };
+
   document.getElementById("btn-play").onclick = togglePlay;
   document.getElementById("btn-prev").onclick = () => changeTrack(-1);
   document.getElementById("btn-next").onclick = () => changeTrack(1);
+
+  // ゲーム詳細パネルの開閉トグル
   document.getElementById("btn-hook").onclick = () => {
-    document.getElementById("game-reveal-card").classList.remove("hidden");
-    showToast(`ログ記録：[条件${currentMode}] ゲーム情報を展開`);
+    if (isDrawerOpen) {
+      closeDrawer();
+    } else {
+      openDrawer();
+      showToast("ゲーム詳細を表示しました");
+    }
   };
+
+  document.getElementById("btn-close-drawer").onclick = closeDrawer;
+  document.getElementById("drawer-backdrop").onclick = closeDrawer;
 
   document.querySelectorAll(".metric-btn").forEach(btn => {
     btn.onclick = () => {
@@ -44,6 +51,22 @@ function init() {
       showToast(`行動指標記録：「${track.gameTitle}」で【${btn.dataset.action}】`);
     };
   });
+}
+
+function openDrawer() {
+  isDrawerOpen = true;
+  document.getElementById("step-player").classList.add("is-open");
+  const hookBtn = document.getElementById("btn-hook");
+  hookBtn.classList.add("is-active");
+  document.getElementById("hook-btn-label").textContent = "ゲーム情報を閉じる";
+}
+
+function closeDrawer() {
+  isDrawerOpen = false;
+  document.getElementById("step-player").classList.remove("is-open");
+  const hookBtn = document.getElementById("btn-hook");
+  hookBtn.classList.remove("is-active");
+  document.getElementById("hook-btn-label").textContent = "この曲が使われているゲームを見る";
 }
 
 function toggleSong(id, btn) {
@@ -97,6 +120,7 @@ function buildPlaylist() {
   }
 
   currentIndex = 0;
+  closeDrawer();
   document.getElementById("step-input").classList.add("hidden");
   document.getElementById("step-player").classList.remove("hidden");
   renderPlaylist();
@@ -130,9 +154,6 @@ function loadTrack(idx, autoPlay = false) {
   const simBadge = document.getElementById("similarity-badge");
   const bridgeEl = document.getElementById("np-bridge");
   const hookBtn = document.getElementById("btn-hook");
-  const revealCard = document.getElementById("game-reveal-card");
-
-  revealCard.classList.add("hidden");
 
   if (isGame) {
     typeBadge.textContent = "未知のゲーム音楽";
@@ -142,38 +163,23 @@ function loadTrack(idx, autoPlay = false) {
     bridgeEl.textContent = "ユーザーの好きな曲と音の雰囲気・エネルギー傾向が近い1曲です";
     hookBtn.classList.remove("hidden");
 
-    document.getElementById("game-title-a").textContent = track.gameTitle;
-    document.getElementById("game-title-b").textContent = track.gameTitle;
-    document.getElementById("game-ss-b").src = track.imageUrl;
-    document.getElementById("game-scene-b").textContent = track.sceneCopy;
-    document.getElementById("game-tags-b").innerHTML = track.genreTags.map(t => `<span>#${t}</span>`).join("");
+    // 右側パネルのデータを更新
+    document.getElementById("game-title").textContent = track.gameTitle;
+    document.getElementById("drawer-track-name").textContent = track.title;
+    document.getElementById("game-ss").src = track.imageUrl;
+    document.getElementById("game-scene").textContent = track.sceneCopy;
+    document.getElementById("game-tags").innerHTML = track.genreTags.map(t => `<span>#${t}</span>`).join("");
   } else {
     typeBadge.textContent = "ユーザーの好きな曲";
     typeBadge.classList.add("known");
     simBadge.classList.add("hidden");
     bridgeEl.textContent = "プレイリストの基準となる既知の楽曲";
     hookBtn.classList.add("hidden");
+    closeDrawer();
   }
 
-  applyModeVisibility();
   renderPlaylist();
   if (autoPlay) startAudio(track);
-}
-
-function switchExperimentMode(mode) {
-  currentMode = mode;
-  document.querySelectorAll(".mode-btn").forEach(b => {
-    b.classList.toggle("active", b.dataset.mode === mode);
-  });
-  document.getElementById("current-mode-badge").textContent =
-    mode === "A" ? "条件A：作品名のみ表示中" : "条件B：提案UI表示中";
-  applyModeVisibility();
-  showToast(`実験UIを「条件${mode}」に切り替えました`);
-}
-
-function applyModeVisibility() {
-  document.getElementById("reveal-mode-a").classList.toggle("hidden", currentMode !== "A");
-  document.getElementById("reveal-mode-b").classList.toggle("hidden", currentMode !== "B");
 }
 
 function changeTrack(dir) {
