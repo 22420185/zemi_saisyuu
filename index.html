@@ -4,47 +4,40 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>一耳惚れMix | ゲーム音楽発見支援プロトタイプ</title>
-  <link rel="stylesheet" href="style.css?v=3" />
+  <link rel="stylesheet" href="style.css?v=4" />
 </head>
 <body>
   <main class="page-wrapper">
-    <!-- STEP 1: 起動画面（上部スワイプ切替 ＋ 2モード入力） -->
+    <!-- STEP 1: 起動画面（上部スワイプ切替 ＋ 1画面フィット3×3） -->
     <section id="step-input" class="input-stage">
       <!-- 起動時のみ表示されるスワイプ切替バー -->
       <div class="mode-switcher-wrap">
         <div id="swipe-switch" class="swipe-switch" role="tablist" aria-label="選曲方法の切り替え">
           <div id="swipe-thumb" class="swipe-thumb"></div>
           <button type="button" class="swipe-tab active" data-mode="jacket" role="tab" aria-selected="true">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
             ジャケットで選ぶ
           </button>
           <button type="button" class="swipe-tab" data-mode="app" role="tab" aria-selected="false">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
             音楽アプリ連携
           </button>
         </div>
-        <p class="swipe-hint">左右スワイプまたはタップで入力方法を切り替え</p>
       </div>
 
       <!-- メイン入力カード -->
       <div class="card input-card">
-        <!-- モードA：ジャケットから選ぶ -->
+        <!-- モードA：ジャケットから選ぶ（3×3・1画面完結） -->
         <div id="view-jacket">
-          <div class="input-header">
-            <div>
-              <div class="step-tag">MANUAL PICK</div>
-              <h1>ユーザーの好きな曲をタップして選択</h1>
-              <p class="subtext">直感で好きなジャケットを2〜4枚選ぶだけで、感性の近い「未知のゲーム音楽」とミックスします。</p>
+          <div class="compact-header">
+            <h1>ユーザーの好きな曲を選択</h1>
+            <div class="toolbar-actions">
+              <span id="selection-counter" class="counter-pill">2 / 4</span>
+              <button type="button" id="btn-shuffle-jackets" class="shuffle-btn" aria-label="他の曲に入れ替える">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+                入れ替え
+              </button>
             </div>
-          </div>
-
-          <!-- 選択カウンター ＆ シャッフルバー -->
-          <div class="grid-toolbar">
-            <div id="selection-counter" class="counter-pill">2 / 4 選択中</div>
-            <button type="button" id="btn-shuffle-jackets" class="shuffle-btn">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
-              他の曲に入れ替える
-            </button>
           </div>
 
           <div id="album-grid" class="album-grid"></div>
@@ -55,11 +48,9 @@
         <!-- モードB：普段の音楽アプリと連携 -->
         <div id="view-app" class="hidden">
           <div class="input-header">
-            <div>
-              <div class="step-tag">APP INTEGRATION</div>
-              <h1>普段使っている音楽アプリと連携</h1>
-              <p class="subtext">再生履歴やお気に入り楽曲の音響特徴量を自動で読み取り、選曲の手間なくミックスを生成します。</p>
-            </div>
+            <div class="step-tag">APP INTEGRATION</div>
+            <h1>普段使っている音楽アプリと連携</h1>
+            <p class="subtext">再生履歴やお気に入り楽曲の音響特徴量を自動で読み取り、ミックスを生成します。</p>
           </div>
 
           <div class="service-grid" id="service-list">
@@ -136,7 +127,7 @@
           </div>
 
           <h2 id="np-title">楽曲タイトル</h2>
-          <p id="np-artist" class="artist-name">アーティスト名</p>
+          <p id="np-artist" class="artist-name"></p>
           <p id="np-bridge" class="bridge-reason">ユーザーの好きな曲と音の雰囲気・エネルギー傾向が近い1曲です</p>
 
           <div class="visualizer" id="visualizer" aria-hidden="true">
@@ -214,7 +205,7 @@
 
   <div id="toast" class="toast hidden"></div>
   <audio id="audio-player"></audio>
-  <script src="data.js?v=3"></script>
-  <script src="app.js?v=3"></script>
+  <script src="data.js?v=4"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
