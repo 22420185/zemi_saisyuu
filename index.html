@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>一耳惚れMix | ゲーム音楽発見支援プロトタイプ</title>
-  <link rel="stylesheet" href="style.css?v=5" />
+  <link rel="stylesheet" href="style.css?v=6" />
 </head>
 <body>
   <main class="page-wrapper">
-    <!-- STEP 1: 起動画面（上部スワイプ切替 ＋ 1画面フィット3×3） -->
+    <!-- STEP 1: 起動画面（上部スワイプ切替 ＋ 画面サイズ自動フィット） -->
     <section id="step-input" class="input-stage">
       <div class="mode-switcher-wrap">
         <div id="swipe-switch" class="swipe-switch" role="tablist" aria-label="選曲方法の切り替え">
@@ -26,7 +26,7 @@
 
       <!-- メイン入力カード -->
       <div class="card input-card">
-        <!-- モードA：ジャケットから選ぶ（3×3・1画面完結） -->
+        <!-- モードA：ジャケットから選ぶ（画面サイズに応じて行列数を自動調整） -->
         <div id="view-jacket">
           <div class="compact-header">
             <h1>ユーザーの好きな曲を選択</h1>
@@ -197,7 +197,7 @@
 
   <div id="toast" class="toast hidden"></div>
   <audio id="audio-player"></audio>
-  <script src="data.js?v=5"></script>
-  <script src="app.js?v=5"></script>
+  <script src="data.js?v=6"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>
