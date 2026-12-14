@@ -3,7 +3,7 @@
   --surface: #ffffff;
   --surface-subtle: #f9fafb;
   --border: rgba(0, 0, 0, 0.08);
-  --border-strong: rgba(0, 0, 0, 0.16);
+  --border-strong: rgba(0, 0, 0, 0.14);
   --text: #111827;
   --text-secondary: #4b5563;
   --text-muted: #9ca3af;
@@ -15,7 +15,7 @@
   --game-badge-text: #b45309;
   --radius-lg: 20px;
   --radius-md: 12px;
-  --radius-sm: 8px;
+  --radius-sm: 10px;
   --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.03);
 }
 
@@ -31,68 +31,13 @@ body {
   color: var(--text);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-  padding-bottom: 64px;
+  padding: 32px 16px 64px;
+  overflow-x: hidden;
 }
 
-/* 上部：すりガラス風の実験モード切替バー */
-.experiment-bar {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  background: rgba(255, 255, 255, 0.82);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--border);
-  padding: 10px 16px;
-}
-
-.experiment-inner {
-  max-width: 600px;
+.page-wrapper {
+  max-width: 1040px;
   margin: 0 auto;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.exp-label {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-  letter-spacing: 0.02em;
-}
-
-.mode-switch {
-  display: inline-flex;
-  background: #ebebef;
-  padding: 3px;
-  border-radius: 999px;
-}
-
-.mode-btn {
-  background: transparent;
-  color: var(--text-secondary);
-  border: none;
-  padding: 5px 12px;
-  border-radius: 999px;
-  font-size: 0.76rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.mode-btn.active {
-  background: var(--surface);
-  color: var(--text);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
-}
-
-/* メインコンテナ */
-.container {
-  max-width: 600px;
-  margin: 28px auto;
-  padding: 0 16px;
 }
 
 .card {
@@ -101,6 +46,11 @@ body {
   border-radius: var(--radius-lg);
   padding: 28px 24px;
   box-shadow: var(--shadow-card);
+}
+
+.input-card {
+  max-width: 600px;
+  margin: 0 auto;
 }
 
 .hidden {
@@ -178,7 +128,6 @@ h1 {
   text-align: left;
   cursor: pointer;
   transition: all 0.15s ease;
-  position: relative;
 }
 
 .song-chip:hover {
@@ -257,7 +206,107 @@ h1 {
   transform: scale(0.99);
 }
 
-/* プレイヤー画面 */
+/* =========================================================
+   プレイヤー＆右スライドパネルのレスポンシブレイアウト
+   ========================================================= */
+.player-workspace {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 0;
+  transition: gap 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.player-main {
+  width: 100%;
+  max-width: 560px;
+  flex-shrink: 0;
+}
+
+/* PC版（880px以上）：かぶさらずに右側から横並びでぬっと展開 */
+@media (min-width: 880px) {
+  .drawer-backdrop {
+    display: none;
+  }
+
+  .player-workspace.is-open {
+    gap: 20px;
+  }
+
+  .game-drawer {
+    width: 0;
+    opacity: 0;
+    overflow: hidden;
+    transform: translateX(24px);
+    pointer-events: none;
+    background: var(--surface);
+    border: 1px solid transparent;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    transition:
+      width 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.26s ease,
+      transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.36s ease;
+  }
+
+  .player-workspace.is-open .game-drawer {
+    width: 410px;
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
+    border-color: var(--border);
+  }
+
+  .game-drawer-inner {
+    width: 410px;
+    padding: 24px;
+  }
+}
+
+/* スマホ・タブレット版（879px以下）：右端からぬっとスライドイン */
+@media (max-width: 879px) {
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.32);
+    backdrop-filter: blur(2px);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 140;
+    transition: opacity 0.28s ease;
+  }
+
+  .player-workspace.is-open .drawer-backdrop {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .game-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(88vw, 390px);
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    box-shadow: -12px 0 32px rgba(0, 0, 0, 0.12);
+    z-index: 150;
+    transform: translateX(100%);
+    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    overflow-y: auto;
+  }
+
+  .player-workspace.is-open .game-drawer {
+    transform: translateX(0);
+  }
+
+  .game-drawer-inner {
+    padding: 22px 20px 36px;
+  }
+}
+
+/* プレイヤー内部 */
 .player-top {
   display: flex;
   justify-content: space-between;
@@ -282,13 +331,10 @@ h1 {
   color: var(--text);
 }
 
-.mode-indicator {
+.workspace-badge {
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--text-secondary);
-  background: var(--bg);
-  padding: 4px 10px;
-  border-radius: 999px;
+  color: var(--text-muted);
 }
 
 .now-playing {
@@ -343,7 +389,7 @@ h1 {
 }
 
 .bridge-reason {
-  font-size: 0.82rem;
+  font-size: 0.81rem;
   color: var(--text-secondary);
   background: var(--surface);
   border: 1px solid var(--border);
@@ -452,35 +498,50 @@ h1 {
   background: var(--accent-soft);
 }
 
-/* ゲーム情報開示カード（A/B比較） */
-.reveal-card {
-  margin-top: 16px;
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-radius: 16px;
-  padding: 18px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
-  animation: fadeIn 0.22s ease;
+.hook-btn.is-active {
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+/* ゲーム詳細パネル内部 */
+.drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
 }
 
 .reveal-label {
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: var(--text-muted);
-  margin-bottom: 10px;
+  color: var(--accent);
+}
+
+.close-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.close-btn:hover {
+  background: #e5e7eb;
+  color: var(--text);
 }
 
 .game-ss {
   width: 100%;
-  border-radius: 10px;
+  border-radius: 12px;
   border: 1px solid var(--border);
-  margin-bottom: 12px;
+  margin-bottom: 14px;
   display: block;
 }
 
@@ -488,7 +549,7 @@ h1 {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 .tag-row span {
@@ -501,39 +562,46 @@ h1 {
 }
 
 .game-title {
-  font-size: 1.12rem;
+  font-size: 1.18rem;
   font-weight: 700;
-  margin-bottom: 6px;
+  line-height: 1.35;
+  margin-bottom: 4px;
+}
+
+.track-caption {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-bottom: 12px;
 }
 
 .scene-copy {
-  font-size: 0.86rem;
+  font-size: 0.88rem;
   color: var(--text-secondary);
-  margin-bottom: 16px;
-}
-
-.minimal-note {
-  font-size: 0.78rem;
-  color: var(--text-muted);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  padding: 12px 14px;
+  border-radius: 10px;
+  margin-bottom: 18px;
 }
 
 .action-metrics {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: 8px;
 }
 
 .metric-btn {
+  width: 100%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 8px;
   background: var(--surface-subtle);
   color: var(--text);
   border: 1px solid var(--border);
-  padding: 9px 8px;
+  padding: 11px 14px;
   border-radius: var(--radius-sm);
-  font-size: 0.78rem;
+  font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;
