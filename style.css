@@ -190,21 +190,24 @@ body {
   transform: rotate(180deg);
 }
 
-/* 3×3 ジャケットパネルグリッド（PC・スマホ共通で3列×3行） */
+/* 3×3 ジャケットパネルグリッド（minmax(0, 1fr)で3列を完全均等固定） */
 .album-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
   margin-bottom: 16px;
 }
 
 .album-tile {
+  width: 100%;
+  min-width: 0;
   background: transparent;
   border: none;
   text-align: center;
   cursor: pointer;
   display: flex;
   flex-direction: column;
+  align-items: stretch;
   gap: 5px;
   padding: 2px;
   border-radius: var(--radius-md);
@@ -230,6 +233,7 @@ body {
   position: relative;
   width: 100%;
   aspect-ratio: 1 / 1;
+  flex-shrink: 0;
   border-radius: 12px;
   overflow: hidden;
   border: 1px solid var(--border);
@@ -273,6 +277,7 @@ body {
 
 .album-title {
   display: block;
+  width: 100%;
   font-size: 0.76rem;
   font-weight: 600;
   color: var(--text);
