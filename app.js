@@ -1,5 +1,6 @@
 let inputMode = "jacket"; // "jacket" or "app"
 let selectedGeneralIds = ["gen_01", "gen_03"];
+let displayedGeneralIds = [];
 let syncedServiceInfo = null;
 let syncedTrackIds = [];
 
@@ -12,6 +13,7 @@ let synthTimer = null;
 
 const generalSongs = SONG_DATABASE.filter(s => s.type === "general");
 const gameSongs = SONG_DATABASE.filter(s => s.type === "game");
+const DISPLAY_COUNT = 9;
 
 const APP_PRESETS = {
   spotify: {
@@ -60,9 +62,25 @@ function createCoverSvg(song) {
   `;
 }
 
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
 function init() {
   setupSwipeSwitcher();
+
+  // 初回表示用の9曲をセット
+  displayedGeneralIds = generalSongs.slice(0, DISPLAY_COUNT).map(s => s.id);
   renderAlbumGrid();
+
+  // シャッフルボタンのイベント
+  document.getElementById("btn-shuffle-jackets").onclick = shuffleAlbums;
+
   setupAppSync();
 
   document.getElementById("btn-generate-jacket").onclick = () => {
@@ -105,7 +123,37 @@ function init() {
   });
 }
 
-// 上部スワイプ・タップ切替ロジック（左右どちらの方向でも反応）
+// 選択済みの曲はキープしつつ、残りの枠を未表示の新しい曲に入れ替える
+function shuffleAlbums() {
+  const btn = document.getElementById("btn-shuffle-jackets");
+  btn.classList.add("spinning");
+  setTimeout(() => btn.classList.remove("spinning"), 350);
+
+  const keptIds = [...selectedGeneralIds];
+  const needed = DISPLAY_COUNT - keptIds.length;
+
+  // 今表示されていない曲を優先的に候補にする
+  const unseenPool = shuffleArray(
+    generalSongs.filter(s => !displayedGeneralIds.includes(s.id) && !keptIds.includes(s.id))
+  );
+  const fallbackPool = shuffleArray(
+    generalSongs.filter(s => displayedGeneralIds.includes(s.id) && !keptIds.includes(s.id))
+  );
+
+  const nextNewIds = [...unseenPool, ...fallbackPool]
+    .slice(0, needed)
+    .map(s => s.id);
+
+  displayedGeneralIds = [...keptIds, ...nextNewIds];
+  renderAlbumGrid();
+
+  if (keptIds.length > 0) {
+    showToast(`選択中の${keptIds.length}曲を残して候補を入れ替えました`);
+  } else {
+    showToast("新しい候補曲に入れ替えました");
+  }
+}
+
 function setupSwipeSwitcher() {
   const switchEl = document.getElementById("swipe-switch");
   if (!switchEl) return;
@@ -170,9 +218,16 @@ function setInputMode(mode) {
 
 function renderAlbumGrid() {
   const gridEl = document.getElementById("album-grid");
-  generalSongs.forEach(song => {
+  gridEl.innerHTML = "";
+
+  const songsToRender = displayedGeneralIds
+    .map(id => generalSongs.find(s => s.id === id))
+    .filter(Boolean);
+
+  songsToRender.forEach((song, index) => {
     const tile = document.createElement("button");
     tile.type = "button";
+    tile.style.animationDelay = `${index * 22}ms`;
     tile.className = "album-tile" + (selectedGeneralIds.includes(song.id) ? " selected" : "");
     tile.innerHTML = `
       <div class="album-art">
