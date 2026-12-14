@@ -7,20 +7,9 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- 実験用UI比較バー -->
-  <header class="experiment-bar">
-    <div class="experiment-inner">
-      <span class="exp-label">実験UI比較（サブRQ2）</span>
-      <div class="mode-switch" role="group" aria-label="UI提示パターン切替">
-        <button id="btn-mode-a" class="mode-btn" data-mode="A">条件A：作品名のみ</button>
-        <button id="btn-mode-b" class="mode-btn active" data-mode="B">条件B：世界観＋文脈</button>
-      </div>
-    </div>
-  </header>
-
-  <main class="container">
+  <main class="page-wrapper">
     <!-- STEP 1: 好み入力画面 -->
-    <section id="step-input" class="card">
+    <section id="step-input" class="card input-card">
       <div class="step-tag">STEP 01 / PREFERENCE</div>
       <h1>ユーザーの好きな曲と気分から、<br>感性に合う「未知のゲーム音楽」を抽出</h1>
       <p class="subtext">普段よく聴く曲を2〜3曲選択し、今の気分を設定してください（ゲーム音楽の知識は不要です）。</p>
@@ -76,92 +65,99 @@
       <button id="btn-generate" class="primary-btn">ミックスプレイリストを生成</button>
     </section>
 
-    <!-- STEP 2: プレイリスト再生 ＆ ゲーム情報提示 -->
-    <section id="step-player" class="card hidden">
-      <div class="player-top">
-        <button id="btn-back" class="ghost-btn">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-          条件を変更
-        </button>
-        <span id="current-mode-badge" class="mode-indicator">条件B：提案UI表示中</span>
-      </div>
-
-      <!-- 再生中カード -->
-      <div class="now-playing">
-        <div class="track-meta">
-          <span id="track-type-badge" class="type-badge">未知のゲーム音楽</span>
-          <span id="similarity-badge" class="sim-badge">感性マッチ度 94%</span>
-        </div>
-
-        <h2 id="np-title">楽曲タイトル</h2>
-        <p id="np-artist" class="artist-name">アーティスト名</p>
-        <p id="np-bridge" class="bridge-reason">ユーザーの好きな曲と音の雰囲気・エネルギー傾向が近い1曲です</p>
-
-        <div class="visualizer" id="visualizer" aria-hidden="true">
-          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
-        </div>
-
-        <div class="controls">
-          <button id="btn-prev" class="ctrl-btn" aria-label="前の曲">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+    <!-- STEP 2: プレイリスト再生 ＆ 並列スライドパネル -->
+    <section id="step-player" class="player-workspace hidden">
+      <!-- 左側：メインプレイヤーカード -->
+      <div class="card player-main">
+        <div class="player-top">
+          <button id="btn-back" class="ghost-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            条件を変更
           </button>
-          <button id="btn-play" class="play-btn">
-            <svg id="play-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-            <span id="play-label">試聴する</span>
-          </button>
-          <button id="btn-next" class="ctrl-btn" aria-label="次の曲">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
-          </button>
+          <span class="workspace-badge">一耳惚れMix プレイヤー</span>
         </div>
 
-        <button id="btn-hook" class="hook-btn">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          この曲が使われているゲームを見る
-        </button>
-      </div>
+        <!-- 再生中エリア -->
+        <div class="now-playing">
+          <div class="track-meta">
+            <span id="track-type-badge" class="type-badge">未知のゲーム音楽</span>
+            <span id="similarity-badge" class="sim-badge">感性マッチ度 94%</span>
+          </div>
 
-      <!-- ゲーム情報開示カード（条件A / 条件B） -->
-      <div id="game-reveal-card" class="reveal-card hidden">
-        <!-- 条件A：最小限 -->
-        <div id="reveal-mode-a" class="hidden">
-          <div class="reveal-label">SOUNDTRACK INFO</div>
-          <h3 id="game-title-a" class="game-title">ゲームタイトル</h3>
-          <p class="minimal-note">比較用（条件A）：標準のテキスト情報のみを提示</p>
-        </div>
+          <h2 id="np-title">楽曲タイトル</h2>
+          <p id="np-artist" class="artist-name">アーティスト名</p>
+          <p id="np-bridge" class="bridge-reason">ユーザーの好きな曲と音の雰囲気・エネルギー傾向が近い1曲です</p>
 
-        <!-- 条件B：世界観＋文脈＋行動導線 -->
-        <div id="reveal-mode-b">
-          <div class="reveal-label">GAME CONTEXT</div>
-          <img id="game-ss-b" class="game-ss" src="" alt="ゲームシーンのスクリーンショット" />
-          <div id="game-tags-b" class="tag-row"></div>
-          <h3 id="game-title-b" class="game-title">ゲームタイトル</h3>
-          <p id="game-scene-b" class="scene-copy">シーン解説コピー</p>
+          <div class="visualizer" id="visualizer" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
 
-          <div class="action-metrics">
-            <button class="metric-btn" data-action="トレイラー視聴">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-              トレイラー
+          <div class="controls">
+            <button id="btn-prev" class="ctrl-btn" aria-label="前の曲">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
             </button>
-            <button class="metric-btn" data-action="ストアページ遷移">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-              ストアページ
+            <button id="btn-play" class="play-btn">
+              <svg id="play-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span id="play-label">試聴する</span>
             </button>
-            <button class="metric-btn save" data-action="気になるリスト保存">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
-              保存する
+            <button id="btn-next" class="ctrl-btn" aria-label="次の曲">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
             </button>
           </div>
+
+          <button id="btn-hook" class="hook-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span id="hook-btn-label">この曲が使われているゲームを見る</span>
+          </button>
+        </div>
+
+        <!-- プレイリスト一覧 -->
+        <div class="playlist-section">
+          <div class="playlist-header">
+            <h3>生成されたミックスプレイリスト</h3>
+            <span>ユーザーの好きな曲 × 未知のゲーム音楽</span>
+          </div>
+          <ul id="playlist-items" class="playlist-list"></ul>
         </div>
       </div>
 
-      <!-- プレイリスト一覧 -->
-      <div class="playlist-section">
-        <div class="playlist-header">
-          <h3>生成されたミックスプレイリスト</h3>
-          <span>ユーザーの好きな曲 × 未知のゲーム音楽</span>
+      <!-- スマホ表示用の背景オーバーレイ -->
+      <div id="drawer-backdrop" class="drawer-backdrop"></div>
+
+      <!-- 右側：ぬっと出てくるゲーム詳細パネル（PCでは並列・スマホでは右ドロワー） -->
+      <aside id="game-drawer" class="game-drawer" aria-label="ゲーム詳細情報">
+        <div class="game-drawer-inner">
+          <div class="drawer-header">
+            <span class="reveal-label">GAME CONTEXT</span>
+            <button id="btn-close-drawer" class="close-btn" aria-label="ゲーム情報を閉じる">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+
+          <div class="drawer-body">
+            <img id="game-ss" class="game-ss" src="" alt="ゲームシーンのスクリーンショット" />
+            <div id="game-tags" class="tag-row"></div>
+            <h3 id="game-title" class="game-title">ゲームタイトル</h3>
+            <p class="track-caption">収録楽曲：<span id="drawer-track-name">楽曲タイトル</span></p>
+            <p id="game-scene" class="scene-copy">シーン解説コピー</p>
+
+            <div class="action-metrics">
+              <button class="metric-btn" data-action="トレイラー視聴">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                トレイラーを見る
+              </button>
+              <button class="metric-btn" data-action="ストアページ遷移">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                ストアページを開く
+              </button>
+              <button class="metric-btn save" data-action="気になるリスト保存">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+                気になるリストに保存
+              </button>
+            </div>
+          </div>
         </div>
-        <ul id="playlist-items" class="playlist-list"></ul>
-      </div>
+      </aside>
     </section>
   </main>
 
