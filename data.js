@@ -1,40 +1,103 @@
 const SONG_DATABASE = [
-  // --- 一般楽曲（既知曲・ユーザー選択用：4曲） ---
+  // --- 一般楽曲（ジャケット選択用：9曲） ---
   {
     id: "gen_01",
     type: "general",
-    title: "夜に駆ける風（サンプルJ-POP）",
-    artist: "YOASOBI風ポップス",
+    title: "夜に駆ける風",
+    artist: "疾走J-POP / ピアノロック",
     mood: "energetic",
-    audioUrl: "", // 実音源を入れる場合は "audio/gen_01.mp3"
+    coverColors: ["#3b82f6", "#93c5fd"],
+    coverShape: "orbit",
+    audioUrl: "",
     features: { bpm: 0.78, brightness: 0.82, energy: 0.85, melody: 0.90 }
   },
   {
     id: "gen_02",
     type: "general",
-    title: "残響のシルエット（疾走ロック）",
-    artist: "邦ロックバンド",
+    title: "残響のシルエット",
+    artist: "エモーショナル・邦ロック",
     mood: "intense",
+    coverColors: ["#ef4444", "#fca5a5"],
+    coverShape: "slash",
     audioUrl: "",
     features: { bpm: 0.88, brightness: 0.75, energy: 0.95, melody: 0.70 }
   },
   {
     id: "gen_03",
     type: "general",
-    title: "雨上がりのモノローグ（切ないバラード）",
-    artist: "シティーポップ系",
+    title: "雨上がりのモノローグ",
+    artist: "切ないピアノバラード",
     mood: "emotional",
+    coverColors: ["#6366f1", "#c7d2fe"],
+    coverShape: "waves",
     audioUrl: "",
     features: { bpm: 0.42, brightness: 0.45, energy: 0.40, melody: 0.92 }
   },
   {
     id: "gen_04",
     type: "general",
-    title: "深夜2時のコーヒー（ローファイ・チル）",
-    artist: "Chill Beats",
+    title: "深夜2時のコーヒー",
+    artist: "Lo-Fi / チルビーツ",
     mood: "chill",
+    coverColors: ["#10b981", "#a7f3d0"],
+    coverShape: "circles",
     audioUrl: "",
     features: { bpm: 0.30, brightness: 0.35, energy: 0.25, melody: 0.55 }
+  },
+  {
+    id: "gen_05",
+    type: "general",
+    title: "ネオンサインの交差点",
+    artist: "都会派シティポップ",
+    mood: "energetic",
+    coverColors: ["#f59e0b", "#fde68a"],
+    coverShape: "grid",
+    audioUrl: "",
+    features: { bpm: 0.65, brightness: 0.78, energy: 0.68, melody: 0.86 }
+  },
+  {
+    id: "gen_06",
+    type: "general",
+    title: "電脳少女の独白",
+    artist: "高速ボカロ / ネット発",
+    mood: "intense",
+    coverColors: ["#ec4899", "#fbcfe8"],
+    coverShape: "prism",
+    audioUrl: "",
+    features: { bpm: 0.92, brightness: 0.88, energy: 0.90, melody: 0.84 }
+  },
+  {
+    id: "gen_07",
+    type: "general",
+    title: "木漏れ日のアコースティック",
+    artist: "カフェ / アコギ弾き語り",
+    mood: "chill",
+    coverColors: ["#84cc16", "#d9f99d"],
+    coverShape: "leaf",
+    audioUrl: "",
+    features: { bpm: 0.44, brightness: 0.62, energy: 0.32, melody: 0.85 }
+  },
+  {
+    id: "gen_08",
+    type: "general",
+    title: "蒼い月のノクターン",
+    artist: "幻想的オルタナティブ",
+    mood: "emotional",
+    coverColors: ["#0ea5e9", "#bae6fd"],
+    coverShape: "moon",
+    audioUrl: "",
+    features: { bpm: 0.50, brightness: 0.40, energy: 0.58, melody: 0.91 }
+  },
+  {
+    id: "gen_09",
+    type: "general",
+    title: "Midnight Drive",
+    artist: "エレクトロ / ナイトR&B",
+    mood: "chill",
+    coverColors: ["#8b5cf6", "#ddd6fe"],
+    coverShape: "pulse",
+    audioUrl: "",
+    features: { bpm: 0.56, brightness: 0.52, energy: 0.55, melody: 0.74 }
   },
 
   // --- 未知のゲーム音楽（推薦対象：8曲） ---
@@ -47,8 +110,6 @@ const SONG_DATABASE = [
     genreTags: ["探索型2Dアクション", "スチームパンク", "ドット絵"],
     sceneCopy: "巨大な歯車が回る天空の時計塔を駆け上がる中盤ステージのBGM",
     imageUrl: "https://placehold.co/600x340/1e293b/facc15?text=Game+Screenshot+01",
-    storeUrl: "#store-demo",
-    trailerUrl: "#trailer-demo",
     mood: "energetic",
     audioUrl: "",
     features: { bpm: 0.80, brightness: 0.80, energy: 0.82, melody: 0.88 }
@@ -62,8 +123,6 @@ const SONG_DATABASE = [
     genreTags: ["ハイスピードアクション", "ボスラッシュ", "SF"],
     sceneCopy: "宿敵との最終決戦、相手の攻撃パターンが変化する後半戦の戦闘曲",
     imageUrl: "https://placehold.co/600x340/31102f/fb7185?text=Game+Screenshot+02",
-    storeUrl: "#store-demo",
-    trailerUrl: "#trailer-demo",
     mood: "intense",
     audioUrl: "",
     features: { bpm: 0.92, brightness: 0.78, energy: 0.96, melody: 0.68 }
@@ -77,8 +136,6 @@ const SONG_DATABASE = [
     genreTags: ["謎解きアドベンチャー", "幻想的", "物語重視"],
     sceneCopy: "かつて栄えた海底神殿で、失われた手紙を紐解く静かな探索シーン",
     imageUrl: "https://placehold.co/600x340/0f2942/38bdf8?text=Game+Screenshot+03",
-    storeUrl: "#store-demo",
-    trailerUrl: "#trailer-demo",
     mood: "emotional",
     audioUrl: "",
     features: { bpm: 0.40, brightness: 0.42, energy: 0.38, melody: 0.95 }
@@ -92,8 +149,6 @@ const SONG_DATABASE = [
     genreTags: ["スローライフRPG", "クラフト", "癒やし"],
     sceneCopy: "長い旅の終わり、仲間と焚き火を囲んで装備を整える夜の拠点BGM",
     imageUrl: "https://placehold.co/600x340/1c241b/a3e635?text=Game+Screenshot+04",
-    storeUrl: "#store-demo",
-    trailerUrl: "#trailer-demo",
     mood: "chill",
     audioUrl: "",
     features: { bpm: 0.28, brightness: 0.38, energy: 0.22, melody: 0.60 }
@@ -107,8 +162,6 @@ const SONG_DATABASE = [
     genreTags: ["サイバーパンク", "配達アクション", "シンセウェーブ"],
     sceneCopy: "雨のネオン街をホバーバイクで駆け抜け、制限時間内に荷物を届ける場面",
     imageUrl: "https://placehold.co/600x340/1e1b4b/c084fc?text=Game+Screenshot+05",
-    storeUrl: "#store-demo",
-    trailerUrl: "#trailer-demo",
     mood: "energetic",
     audioUrl: "",
     features: { bpm: 0.76, brightness: 0.72, energy: 0.80, melody: 0.75 }
@@ -122,8 +175,6 @@ const SONG_DATABASE = [
     genreTags: ["ダークファンタジー", "シミュレーションRPG", "重厚"],
     sceneCopy: "雪原の古戦場で、かつての仲間と対峙するイベントバトルのBGM",
     imageUrl: "https://placehold.co/600x340/1e293b/94a3b8?text=Game+Screenshot+06",
-    storeUrl: "#store-demo",
-    trailerUrl: "#trailer-demo",
     mood: "emotional",
     audioUrl: "",
     features: { bpm: 0.52, brightness: 0.35, energy: 0.65, melody: 0.90 }
@@ -137,8 +188,6 @@ const SONG_DATABASE = [
     genreTags: ["調合・経営シム", "ほのぼの", "パズル"],
     sceneCopy: "古い魔導書のレシピを解読しながら素材を組み合わせるアトリエの日常曲",
     imageUrl: "https://placehold.co/600x340/292524/fcd34d?text=Game+Screenshot+07",
-    storeUrl: "#store-demo",
-    trailerUrl: "#trailer-demo",
     mood: "chill",
     audioUrl: "",
     features: { bpm: 0.45, brightness: 0.60, energy: 0.35, melody: 0.82 }
@@ -152,8 +201,6 @@ const SONG_DATABASE = [
     genreTags: ["リズムアクション", "ローグライク", "爽快"],
     sceneCopy: "コンボが最大に達し、BGMと攻撃エフェクトが完全にシンクロする覚醒状態",
     imageUrl: "https://placehold.co/600x340/172554/60a5fa?text=Game+Screenshot+08",
-    storeUrl: "#store-demo",
-    trailerUrl: "#trailer-demo",
     mood: "intense",
     audioUrl: "",
     features: { bpm: 0.90, brightness: 0.85, energy: 0.92, melody: 0.78 }
