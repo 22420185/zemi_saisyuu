@@ -1,6 +1,7 @@
 let inputMode = "jacket"; // "jacket" or "app"
 let selectedGeneralIds = ["gen_01", "gen_03"];
 let displayedGeneralIds = [];
+let currentDisplayCount = 12;
 let syncedServiceInfo = null;
 let syncedTrackIds = [];
 
@@ -10,10 +11,10 @@ let isPlaying = false;
 let isDrawerOpen = false;
 let audioCtx = null;
 let synthTimer = null;
+let resizeTimer = null;
 
 const generalSongs = SONG_DATABASE.filter(s => s.type === "general");
 const gameSongs = SONG_DATABASE.filter(s => s.type === "game");
-const DISPLAY_COUNT = 9; // 3×3
 
 const APP_PRESETS = {
   spotify: {
@@ -71,11 +72,89 @@ function shuffleArray(arr) {
   return copy;
 }
 
+// 画面の横幅と縦幅から、決定ボタンまで1画面に収まる最適な列数×行数を計算
+function getOptimalGridConfig() {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const gridEl = document.getElementById("album-grid");
+
+  // 最小3列、スマホ標準4列、広い画面5列
+  let cols = 4;
+  if (vw < 360) {
+    cols = 3;
+  } else if (vw < 520) {
+    cols = 4;
+  } else {
+    cols = 5;
+  }
+
+  const gap = vw < 520 ? 8 : 11;
+  const cardInnerWidth = (gridEl && gridEl.clientWidth > 0)
+    ? gridEl.clientWidth
+    : Math.min(vw - 44, 584);
+
+  const tileWidth = (cardInnerWidth - gap * (cols - 1)) / cols;
+  const titleAndGapHeight = 20; // 曲名1行＋上下余白
+  const tileTotalHeight = tileWidth + titleAndGapHeight;
+
+  // 上部スイッチャー＋ヘッダー＋カード余白＋決定ボタン＋下マージンを差し引く
+  const reservedChromeHeight = vw < 520 ? 176 : 196;
+  const availableGridHeight = vh - reservedChromeHeight;
+
+  const maxRows = Math.floor((availableGridHeight + gap) / (tileTotalHeight + gap));
+  const rows = Math.max(2, Math.min(maxRows, 4));
+
+  return { cols, rows, gap, count: cols * rows };
+}
+
+function syncGridLayout(forceRerender = false) {
+  const stepInput = document.getElementById("step-input");
+  const viewJacket = document.getElementById("view-jacket");
+  if (!stepInput || stepInput.classList.contains("hidden") || viewJacket.classList.contains("hidden")) {
+    return;
+  }
+
+  const { cols, gap, count } = getOptimalGridConfig();
+  const gridEl = document.getElementById("album-grid");
+  gridEl.style.setProperty("--grid-cols", cols);
+  gridEl.style.setProperty("--grid-gap", `${gap}px`);
+
+  const prevCount = currentDisplayCount;
+  currentDisplayCount = count;
+
+  if (displayedGeneralIds.length === 0) {
+    displayedGeneralIds = generalSongs.slice(0, count).map(s => s.id);
+    renderAlbumGrid();
+    return;
+  }
+
+  if (displayedGeneralIds.length < count) {
+    const needed = count - displayedGeneralIds.length;
+    const extra = generalSongs
+      .filter(s => !displayedGeneralIds.includes(s.id))
+      .slice(0, needed)
+      .map(s => s.id);
+    displayedGeneralIds = [...displayedGeneralIds, ...extra];
+    renderAlbumGrid();
+  } else if (displayedGeneralIds.length > count) {
+    // 選択中の曲は残しつつ、画面に収まる枚数へトリミング
+    const kept = displayedGeneralIds.filter(id => selectedGeneralIds.includes(id));
+    const others = displayedGeneralIds.filter(id => !selectedGeneralIds.includes(id));
+    displayedGeneralIds = [...kept, ...others].slice(0, count);
+    renderAlbumGrid();
+  } else if (forceRerender || prevCount !== count) {
+    renderAlbumGrid();
+  }
+}
+
 function init() {
   setupSwipeSwitcher();
+  syncGridLayout(true);
 
-  displayedGeneralIds = generalSongs.slice(0, DISPLAY_COUNT).map(s => s.id);
-  renderAlbumGrid();
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => syncGridLayout(false), 120);
+  });
 
   document.getElementById("btn-shuffle-jackets").onclick = shuffleAlbums;
 
@@ -95,6 +174,7 @@ function init() {
     closeDrawer();
     document.getElementById("step-player").classList.add("hidden");
     document.getElementById("step-input").classList.remove("hidden");
+    syncGridLayout(false);
   };
 
   document.getElementById("btn-play").onclick = togglePlay;
@@ -127,7 +207,7 @@ function shuffleAlbums() {
   setTimeout(() => btn.classList.remove("spinning"), 350);
 
   const keptIds = [...selectedGeneralIds];
-  const needed = DISPLAY_COUNT - keptIds.length;
+  const needed = Math.max(0, currentDisplayCount - keptIds.length);
 
   const unseenPool = shuffleArray(
     generalSongs.filter(s => !displayedGeneralIds.includes(s.id) && !keptIds.includes(s.id))
@@ -210,6 +290,10 @@ function setInputMode(mode) {
 
   document.getElementById("view-jacket").classList.toggle("hidden", mode !== "jacket");
   document.getElementById("view-app").classList.toggle("hidden", mode !== "app");
+
+  if (mode === "jacket") {
+    syncGridLayout(false);
+  }
 }
 
 function renderAlbumGrid() {
@@ -223,13 +307,13 @@ function renderAlbumGrid() {
   songsToRender.forEach((song, index) => {
     const tile = document.createElement("button");
     tile.type = "button";
-    tile.style.animationDelay = `${index * 20}ms`;
+    tile.style.animationDelay = `${index * 16}ms`;
     tile.className = "album-tile" + (selectedGeneralIds.includes(song.id) ? " selected" : "");
     tile.innerHTML = `
       <div class="album-art">
         ${createCoverSvg(song)}
         <span class="check-badge" aria-hidden="true">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
         </span>
       </div>
       <span class="album-title">${song.title}</span>
