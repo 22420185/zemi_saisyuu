@@ -136,11 +136,7 @@ body {
 }
 
 .input-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
-  margin-bottom: 22px;
+  margin-bottom: 16px;
 }
 
 .step-tag {
@@ -164,14 +160,58 @@ h1 {
   font-size: 0.86rem;
 }
 
+/* 選択数 ＆ シャッフルツールバー */
+.grid-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
 .counter-pill {
-  flex-shrink: 0;
   background: var(--accent-soft);
   color: var(--accent);
   font-size: 0.78rem;
   font-weight: 700;
-  padding: 6px 12px;
+  padding: 5px 12px;
   border-radius: 999px;
+}
+
+.shuffle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.shuffle-btn:hover {
+  background: #f3f4f6;
+  border-color: var(--primary);
+}
+
+.shuffle-btn:active {
+  transform: scale(0.96);
+}
+
+.shuffle-btn svg {
+  transition: transform 0.35s ease;
+}
+
+.shuffle-btn.spinning svg {
+  transform: rotate(180deg);
 }
 
 /* ジャケットパネルグリッド */
@@ -190,9 +230,6 @@ h1 {
   .card {
     padding: 22px 18px;
   }
-  .input-header {
-    flex-direction: column;
-  }
 }
 
 .album-tile {
@@ -206,7 +243,13 @@ h1 {
   padding: 4px;
   border-radius: var(--radius-md);
   transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: tileEnter 0.28s ease both;
   -webkit-tap-highlight-color: transparent;
+}
+
+@keyframes tileEnter {
+  from { opacity: 0; transform: translateY(6px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .album-tile:hover {
