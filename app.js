@@ -13,7 +13,7 @@ let synthTimer = null;
 
 const generalSongs = SONG_DATABASE.filter(s => s.type === "general");
 const gameSongs = SONG_DATABASE.filter(s => s.type === "game");
-const DISPLAY_COUNT = 9;
+const DISPLAY_COUNT = 9; // 3×3
 
 const APP_PRESETS = {
   spotify: {
@@ -74,11 +74,9 @@ function shuffleArray(arr) {
 function init() {
   setupSwipeSwitcher();
 
-  // 初回表示用の9曲をセット
   displayedGeneralIds = generalSongs.slice(0, DISPLAY_COUNT).map(s => s.id);
   renderAlbumGrid();
 
-  // シャッフルボタンのイベント
   document.getElementById("btn-shuffle-jackets").onclick = shuffleAlbums;
 
   setupAppSync();
@@ -123,7 +121,6 @@ function init() {
   });
 }
 
-// 選択済みの曲はキープしつつ、残りの枠を未表示の新しい曲に入れ替える
 function shuffleAlbums() {
   const btn = document.getElementById("btn-shuffle-jackets");
   btn.classList.add("spinning");
@@ -132,7 +129,6 @@ function shuffleAlbums() {
   const keptIds = [...selectedGeneralIds];
   const needed = DISPLAY_COUNT - keptIds.length;
 
-  // 今表示されていない曲を優先的に候補にする
   const unseenPool = shuffleArray(
     generalSongs.filter(s => !displayedGeneralIds.includes(s.id) && !keptIds.includes(s.id))
   );
@@ -148,9 +144,9 @@ function shuffleAlbums() {
   renderAlbumGrid();
 
   if (keptIds.length > 0) {
-    showToast(`選択中の${keptIds.length}曲を残して候補を入れ替えました`);
+    showToast(`選択中の${keptIds.length}曲を残して入れ替えました`);
   } else {
-    showToast("新しい候補曲に入れ替えました");
+    showToast("候補曲を入れ替えました");
   }
 }
 
@@ -227,19 +223,16 @@ function renderAlbumGrid() {
   songsToRender.forEach((song, index) => {
     const tile = document.createElement("button");
     tile.type = "button";
-    tile.style.animationDelay = `${index * 22}ms`;
+    tile.style.animationDelay = `${index * 20}ms`;
     tile.className = "album-tile" + (selectedGeneralIds.includes(song.id) ? " selected" : "");
     tile.innerHTML = `
       <div class="album-art">
         ${createCoverSvg(song)}
         <span class="check-badge" aria-hidden="true">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
         </span>
       </div>
-      <div class="album-meta">
-        <strong class="album-title">${song.title}</strong>
-        <small class="album-artist">${song.artist}</small>
-      </div>
+      <span class="album-title">${song.title}</span>
     `;
     tile.onclick = () => toggleSong(song.id, tile);
     gridEl.appendChild(tile);
@@ -262,7 +255,7 @@ function toggleSong(id, tile) {
 
 function updateSelectionUI() {
   const count = selectedGeneralIds.length;
-  document.getElementById("selection-counter").textContent = `${count} / 4 選択中`;
+  document.getElementById("selection-counter").textContent = `${count} / 4`;
   document.getElementById("btn-generate-jacket").textContent = `選択した${count}曲からミックスを作成`;
 }
 
@@ -301,7 +294,6 @@ function setupAppSync() {
             <div class="synced-mini-cover">${createCoverSvg(song)}</div>
             <div class="synced-track-meta">
               <strong>${song.title}</strong>
-              <small>${song.artist}</small>
             </div>
             <span class="synced-play-count">${preset.counts[idx]}</span>
           `;
@@ -399,7 +391,7 @@ function loadTrack(idx, autoPlay = false) {
   const isGame = track.type === "game";
 
   document.getElementById("np-title").textContent = track.title;
-  document.getElementById("np-artist").textContent = track.artist;
+  document.getElementById("np-artist").textContent = track.artist || "";
 
   const typeBadge = document.getElementById("track-type-badge");
   const simBadge = document.getElementById("similarity-badge");
