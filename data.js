@@ -1,0 +1,161 @@
+const SONG_DATABASE = [
+  // --- 一般楽曲（既知曲・ユーザー選択用：4曲） ---
+  {
+    id: "gen_01",
+    type: "general",
+    title: "夜に駆ける風（サンプルJ-POP）",
+    artist: "YOASOBI風ポップス",
+    mood: "energetic",
+    audioUrl: "", // 実音源を入れる場合は "audio/gen_01.mp3"
+    features: { bpm: 0.78, brightness: 0.82, energy: 0.85, melody: 0.90 }
+  },
+  {
+    id: "gen_02",
+    type: "general",
+    title: "残響のシルエット（疾走ロック）",
+    artist: "邦ロックバンド",
+    mood: "intense",
+    audioUrl: "",
+    features: { bpm: 0.88, brightness: 0.75, energy: 0.95, melody: 0.70 }
+  },
+  {
+    id: "gen_03",
+    type: "general",
+    title: "雨上がりのモノローグ（切ないバラード）",
+    artist: "シティーポップ系",
+    mood: "emotional",
+    audioUrl: "",
+    features: { bpm: 0.42, brightness: 0.45, energy: 0.40, melody: 0.92 }
+  },
+  {
+    id: "gen_04",
+    type: "general",
+    title: "深夜2時のコーヒー（ローファイ・チル）",
+    artist: "Chill Beats",
+    mood: "chill",
+    audioUrl: "",
+    features: { bpm: 0.30, brightness: 0.35, energy: 0.25, melody: 0.55 }
+  },
+
+  // --- 未知のゲーム音楽（推薦対象：8曲） ---
+  {
+    id: "game_01",
+    type: "game",
+    title: "蒼穹のクロックワーク",
+    artist: "Sound Team Aether",
+    gameTitle: "Chrono Pendulum（クロノ・ペンデュラム）",
+    genreTags: ["探索型2Dアクション", "スチームパンク", "ドット絵"],
+    sceneCopy: "巨大な歯車が回る天空の時計塔を駆け上がる中盤ステージのBGM",
+    imageUrl: "https://placehold.co/600x340/1e293b/facc15?text=Game+Screenshot+01",
+    storeUrl: "#store-demo",
+    trailerUrl: "#trailer-demo",
+    mood: "energetic",
+    audioUrl: "",
+    features: { bpm: 0.80, brightness: 0.80, energy: 0.82, melody: 0.88 }
+  },
+  {
+    id: "game_02",
+    type: "game",
+    title: "紅蓮の境界線 -Phase 2-",
+    artist: "K. Takahashi",
+    gameTitle: "BLADE ECLIPSE",
+    genreTags: ["ハイスピードアクション", "ボスラッシュ", "SF"],
+    sceneCopy: "宿敵との最終決戦、相手の攻撃パターンが変化する後半戦の戦闘曲",
+    imageUrl: "https://placehold.co/600x340/31102f/fb7185?text=Game+Screenshot+02",
+    storeUrl: "#store-demo",
+    trailerUrl: "#trailer-demo",
+    mood: "intense",
+    audioUrl: "",
+    features: { bpm: 0.92, brightness: 0.78, energy: 0.96, melody: 0.68 }
+  },
+  {
+    id: "game_03",
+    type: "game",
+    title: "水没都市の記憶",
+    artist: "Mina",
+    gameTitle: "Lumina of the Deep",
+    genreTags: ["謎解きアドベンチャー", "幻想的", "物語重視"],
+    sceneCopy: "かつて栄えた海底神殿で、失われた手紙を紐解く静かな探索シーン",
+    imageUrl: "https://placehold.co/600x340/0f2942/38bdf8?text=Game+Screenshot+03",
+    storeUrl: "#store-demo",
+    trailerUrl: "#trailer-demo",
+    mood: "emotional",
+    audioUrl: "",
+    features: { bpm: 0.40, brightness: 0.42, energy: 0.38, melody: 0.95 }
+  },
+  {
+    id: "game_04",
+    type: "game",
+    title: "焚き火と星屑のキャンプ",
+    artist: "Lofi Guild",
+    gameTitle: "Wanderer's Lantern",
+    genreTags: ["スローライフRPG", "クラフト", "癒やし"],
+    sceneCopy: "長い旅の終わり、仲間と焚き火を囲んで装備を整える夜の拠点BGM",
+    imageUrl: "https://placehold.co/600x340/1c241b/a3e635?text=Game+Screenshot+04",
+    storeUrl: "#store-demo",
+    trailerUrl: "#trailer-demo",
+    mood: "chill",
+    audioUrl: "",
+    features: { bpm: 0.28, brightness: 0.38, energy: 0.22, melody: 0.60 }
+  },
+  {
+    id: "game_05",
+    type: "game",
+    title: "ネオン・レイン・チェイサー",
+    artist: "SynthWave Lab",
+    gameTitle: "CYBER COURIER 2099",
+    genreTags: ["サイバーパンク", "配達アクション", "シンセウェーブ"],
+    sceneCopy: "雨のネオン街をホバーバイクで駆け抜け、制限時間内に荷物を届ける場面",
+    imageUrl: "https://placehold.co/600x340/1e1b4b/c084fc?text=Game+Screenshot+05",
+    storeUrl: "#store-demo",
+    trailerUrl: "#trailer-demo",
+    mood: "energetic",
+    audioUrl: "",
+    features: { bpm: 0.76, brightness: 0.72, energy: 0.80, melody: 0.75 }
+  },
+  {
+    id: "game_06",
+    type: "game",
+    title: "白銀の弔い歌",
+    artist: "Orchestra V",
+    gameTitle: "FROSTBOUND",
+    genreTags: ["ダークファンタジー", "シミュレーションRPG", "重厚"],
+    sceneCopy: "雪原の古戦場で、かつての仲間と対峙するイベントバトルのBGM",
+    imageUrl: "https://placehold.co/600x340/1e293b/94a3b8?text=Game+Screenshot+06",
+    storeUrl: "#store-demo",
+    trailerUrl: "#trailer-demo",
+    mood: "emotional",
+    audioUrl: "",
+    features: { bpm: 0.52, brightness: 0.35, energy: 0.65, melody: 0.90 }
+  },
+  {
+    id: "game_07",
+    type: "game",
+    title: "木漏れ日の図書室",
+    artist: "Acoustica",
+    gameTitle: "Atelier of Echoes",
+    genreTags: ["調合・経営シム", "ほのぼの", "パズル"],
+    sceneCopy: "古い魔導書のレシピを解読しながら素材を組み合わせるアトリエの日常曲",
+    imageUrl: "https://placehold.co/600x340/292524/fcd34d?text=Game+Screenshot+07",
+    storeUrl: "#store-demo",
+    trailerUrl: "#trailer-demo",
+    mood: "chill",
+    audioUrl: "",
+    features: { bpm: 0.45, brightness: 0.60, energy: 0.35, melody: 0.82 }
+  },
+  {
+    id: "game_08",
+    type: "game",
+    title: "Overdrive Protocol",
+    artist: "Rhythm Core",
+    gameTitle: "BEAT BREAKER",
+    genreTags: ["リズムアクション", "ローグライク", "爽快"],
+    sceneCopy: "コンボが最大に達し、BGMと攻撃エフェクトが完全にシンクロする覚醒状態",
+    imageUrl: "https://placehold.co/600x340/172554/60a5fa?text=Game+Screenshot+08",
+    storeUrl: "#store-demo",
+    trailerUrl: "#trailer-demo",
+    mood: "intense",
+    audioUrl: "",
+    features: { bpm: 0.90, brightness: 0.85, energy: 0.92, melody: 0.78 }
+  }
+];

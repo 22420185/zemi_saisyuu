@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>一耳惚れMix | ゲーム音楽発見支援プロトタイプ</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- 共有会・実験用コントロールバー -->
+  <header class="experiment-bar">
+    <div class="exp-label">実験UI比較モード（サブRQ2検証用）:</div>
+    <div class="mode-switch" role="group" aria-label="UI提示パターン切替">
+      <button id="btn-mode-a" class="mode-btn" data-mode="A">条件A：曲名・作品名のみ</button>
+      <button id="btn-mode-b" class="mode-btn active" data-mode="B">条件B：世界観＋文脈＋行動導線</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- STEP 1: 低負担な好み入力 -->
+    <section id="step-input" class="card">
+      <div class="badge">STEP 1 / 好みの入力</div>
+      <h1>普段よく聴く曲と気分から、<br>あなたに合う「未知のゲーム音楽」をミックス</h1>
+      <p class="subtext">普段聴く曲を2〜3曲選び、今の気分を教えてください（ゲーム音楽の知識は不要です）。</p>
+
+      <div class="form-group">
+        <label class="group-title">1. 普段聴く好きな曲を選択（2〜3曲）</label>
+        <div id="general-song-list" class="chip-grid"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="group-title">2. 今聴きたい雰囲気は？</label>
+        <div class="radio-grid" id="mood-options">
+          <label class="radio-card"><input type="radio" name="mood" value="energetic" checked /><span>爽快・テンションを上げたい</span></label>
+          <label class="radio-card"><input type="radio" name="mood" value="intense" /><span>熱く激しい刺激がほしい</span></label>
+          <label class="radio-card"><input type="radio" name="mood" value="emotional" /><span>切ない・エモい気分に浸りたい</span></label>
+          <label class="radio-card"><input type="radio" name="mood" value="chill" /><span>穏やかにリラックスしたい</span></label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="group-title">3. 歌詞のない曲（インスト）は普段聴きますか？</label>
+        <div class="radio-grid" id="inst-options">
+          <label class="radio-card"><input type="radio" name="inst" value="high" checked /><span>よく聴く</span></label>
+          <label class="radio-card"><input type="radio" name="inst" value="low" /><span>あまり聴かない（歌心のあるメロディ重視）</span></label>
+        </div>
+      </div>
+
+      <button id="btn-generate" class="primary-btn">ミックスプレイリストを生成する</button>
+    </section>
+
+    <!-- STEP 2: プレイリスト再生 ＆ ゲーム情報提示 -->
+    <section id="step-player" class="card hidden">
+      <div class="player-top">
+        <button id="btn-back" class="ghost-btn">← 条件を選び直す</button>
+        <span id="current-mode-badge" class="mode-indicator">現在：条件B（提案UI）</span>
+      </div>
+
+      <!-- 再生中の楽曲カード -->
+      <div class="now-playing">
+        <div class="track-meta">
+          <span id="track-type-badge" class="type-badge">未知のゲーム音楽</span>
+          <span id="similarity-badge" class="sim-badge">感性マッチ度 94%</span>
+        </div>
+        <h2 id="np-title">楽曲タイトル</h2>
+        <p id="np-artist" class="artist-name">アーティスト名</p>
+        <p id="np-bridge" class="bridge-reason">あなたが選んだ曲とテンポ・メロディの切なさが近い1曲です</p>
+
+        <!-- 擬似ビジュアライザー ＆ 再生コントロール -->
+        <div class="visualizer" id="visualizer">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="controls">
+          <button id="btn-prev" class="ctrl-btn">前へ</button>
+          <button id="btn-play" class="play-btn">▶ 試聴する（プレビュー）</button>
+          <button id="btn-next" class="ctrl-btn">次へ</button>
+        </div>
+
+        <!-- 一耳惚れアクション -->
+        <button id="btn-hook" class="hook-btn">✨ 「なんだこの曲！？」ゲーム情報を覗く</button>
+      </div>
+
+      <!-- ゲーム情報カード（条件A / 条件Bで表示内容が切り替わる） -->
+      <div id="game-reveal-card" class="reveal-card hidden">
+        <!-- 条件A：最小限の情報 -->
+        <div id="reveal-mode-a" class="hidden">
+          <div class="reveal-label">収録作品情報</div>
+          <h3 id="game-title-a" class="game-title">ゲームタイトル</h3>
+          <p class="minimal-note">※比較用（条件A）：音楽アプリ標準のテキスト情報のみ提示</p>
+        </div>
+
+        <!-- 条件B：提案UI（スクショ＋文脈コピー＋タグ＋行動変容指標ボタン） -->
+        <div id="reveal-mode-b">
+          <div class="reveal-label">この曲が流れるゲームの世界</div>
+          <img id="game-ss-b" class="game-ss" src="" alt="ゲームシーンのスクリーンショット" />
+          <div id="game-tags-b" class="tag-row"></div>
+          <h3 id="game-title-b" class="game-title">ゲームタイトル</h3>
+          <p id="game-scene-b" class="scene-copy">シーン解説コピー</p>
+
+          <div class="action-metrics">
+            <button class="metric-btn" data-action="トレイラー視聴">🎬 トレイラーを見る</button>
+            <button class="metric-btn" data-action="ストアページ遷移">🛒 ストアを見る</button>
+            <button class="metric-btn save" data-action="気になるリスト保存">🔖 保存する</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- プレイリスト一覧 -->
+      <div class="playlist-section">
+        <h3>生成されたミックスプレイリスト（既知 × 未知）</h3>
+        <ul id="playlist-items" class="playlist-list"></ul>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+  <audio id="audio-player"></audio>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,307 @@
+:root {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --surface-light: #334155;
+  --text: #f8fafc;
+  --text-muted: #94a3b8;
+  --accent: #facc15;
+  --accent-dark: #eab308;
+  --game-tag: #38bdf8;
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  padding-bottom: 48px;
+}
+
+/* 実験モード切替バー */
+.experiment-bar {
+  background: #020617;
+  border-bottom: 1px solid var(--surface-light);
+  padding: 10px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.exp-label { font-size: 0.85rem; color: var(--accent); font-weight: bold; }
+
+.mode-switch { display: flex; gap: 6px; }
+
+.mode-btn {
+  background: var(--surface);
+  color: var(--text-muted);
+  border: 1px solid var(--surface-light);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.mode-btn.active {
+  background: var(--accent);
+  color: #0f172a;
+  font-weight: bold;
+  border-color: var(--accent);
+}
+
+.container { max-width: 640px; margin: 24px auto; padding: 0 16px; }
+
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+}
+
+.hidden { display: none !important; }
+
+.badge {
+  display: inline-block;
+  background: rgba(250, 204, 21, 0.15);
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: bold;
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+h1 { font-size: 1.35rem; line-height: 1.4; margin-bottom: 8px; }
+.subtext { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px; }
+
+.form-group { margin-bottom: 20px; }
+.group-title { display: block; font-weight: bold; font-size: 0.95rem; margin-bottom: 10px; }
+
+.chip-grid, .radio-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+@media (max-width: 500px) {
+  .chip-grid, .radio-grid { grid-template-columns: 1fr; }
+}
+
+.song-chip {
+  background: var(--bg);
+  border: 1px solid var(--surface-light);
+  color: var(--text);
+  padding: 10px 12px;
+  border-radius: 10px;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.15s;
+}
+
+.song-chip.selected {
+  border-color: var(--accent);
+  background: rgba(250, 204, 21, 0.12);
+}
+
+.song-chip small { display: block; color: var(--text-muted); font-size: 0.78rem; }
+
+.radio-card {
+  background: var(--bg);
+  border: 1px solid var(--surface-light);
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.primary-btn {
+  width: 100%;
+  background: var(--accent);
+  color: #0f172a;
+  font-weight: bold;
+  font-size: 1rem;
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.primary-btn:hover { background: var(--accent-dark); }
+
+/* プレイヤー画面 */
+.player-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.ghost-btn {
+  background: transparent;
+  color: var(--text-muted);
+  border: none;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.mode-indicator { font-size: 0.78rem; color: var(--accent); }
+
+.now-playing {
+  background: var(--bg);
+  padding: 20px;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.track-meta { display: flex; justify-content: center; gap: 8px; margin-bottom: 10px; }
+
+.type-badge {
+  background: rgba(56, 189, 248, 0.18);
+  color: var(--game-tag);
+  font-size: 0.75rem;
+  font-weight: bold;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.type-badge.known {
+  background: rgba(148, 163, 184, 0.2);
+  color: var(--text-muted);
+}
+
+.sim-badge {
+  background: rgba(250, 204, 21, 0.18);
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: bold;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.artist-name { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 8px; }
+.bridge-reason { font-size: 0.82rem; color: #cbd5e1; margin-bottom: 14px; }
+
+.visualizer {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 4px;
+  height: 24px;
+  margin-bottom: 14px;
+}
+
+.visualizer span {
+  width: 4px;
+  height: 6px;
+  background: var(--accent);
+  border-radius: 2px;
+  transition: height 0.2s;
+}
+
+.visualizer.playing span { animation: bounce 0.6s infinite alternate; }
+.visualizer.playing span:nth-child(2n) { animation-delay: 0.2s; }
+.visualizer.playing span:nth-child(3n) { animation-delay: 0.4s; }
+
+@keyframes bounce { from { height: 6px; } to { height: 24px; } }
+
+.controls { display: flex; justify-content: center; gap: 10px; margin-bottom: 14px; }
+
+.ctrl-btn, .play-btn {
+  border: none;
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.ctrl-btn { background: var(--surface-light); color: var(--text); }
+.play-btn { background: var(--accent); color: #0f172a; }
+
+.hook-btn {
+  width: 100%;
+  background: linear-gradient(135deg, #0284c7, #2563eb);
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: 10px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* ゲーム情報開示カード（A/B比較対象） */
+.reveal-card {
+  margin-top: 16px;
+  background: #0b1120;
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  padding: 16px;
+  animation: fadeIn 0.25s ease;
+}
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+.reveal-label { font-size: 0.75rem; color: var(--accent); font-weight: bold; margin-bottom: 8px; }
+.game-ss { width: 100%; border-radius: 8px; margin-bottom: 10px; display: block; }
+.tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.tag-row span { background: var(--surface-light); font-size: 0.75rem; padding: 3px 8px; border-radius: 6px; }
+.game-title { font-size: 1.15rem; margin-bottom: 6px; }
+.scene-copy { font-size: 0.88rem; color: #cbd5e1; margin-bottom: 14px; }
+.minimal-note { font-size: 0.8rem; color: var(--text-muted); }
+
+.action-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.metric-btn {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--surface-light);
+  padding: 8px 6px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+.metric-btn.save { border-color: var(--accent); color: var(--accent); }
+
+/* プレイリスト一覧 */
+.playlist-section { margin-top: 22px; }
+.playlist-section h3 { font-size: 0.95rem; margin-bottom: 10px; color: var(--text-muted); }
+.playlist-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+
+.playlist-item {
+  background: var(--bg);
+  padding: 10px 12px;
+  border-radius: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.88rem;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.playlist-item.active { border-color: var(--accent); }
+
+.toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--accent);
+  color: #0f172a;
+  font-weight: bold;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+}
