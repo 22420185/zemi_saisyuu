@@ -8,61 +8,21 @@
 </head>
 <body>
   <main class="page-wrapper">
-    <!-- STEP 1: 好み入力画面 -->
+    <!-- STEP 1: ジャケット選択画面 -->
     <section id="step-input" class="card input-card">
-      <div class="step-tag">STEP 01 / PREFERENCE</div>
-      <h1>ユーザーの好きな曲と気分から、<br>感性に合う「未知のゲーム音楽」を抽出</h1>
-      <p class="subtext">普段よく聴く曲を2〜3曲選択し、今の気分を設定してください（ゲーム音楽の知識は不要です）。</p>
-
-      <div class="form-group">
-        <div class="group-header">
-          <label class="group-title">1. ユーザーの好きな曲を選択</label>
-          <span class="group-hint">2〜3曲まで選択可</span>
+      <div class="input-header">
+        <div>
+          <div class="step-tag">PICK YOUR TRACKS</div>
+          <h1>ユーザーの好きな曲をタップして選択</h1>
+          <p class="subtext">直感で好きなジャケットを2〜4枚選ぶだけで、感性の近い「未知のゲーム音楽」とミックスします。</p>
         </div>
-        <div id="general-song-list" class="chip-grid"></div>
+        <div id="selection-counter" class="counter-pill">2 / 4 選択中</div>
       </div>
 
-      <div class="form-group">
-        <div class="group-header">
-          <label class="group-title">2. 今聴きたい雰囲気</label>
-        </div>
-        <div class="radio-grid" id="mood-options">
-          <label class="radio-card">
-            <input type="radio" name="mood" value="energetic" checked />
-            <span>爽快・テンションを上げたい</span>
-          </label>
-          <label class="radio-card">
-            <input type="radio" name="mood" value="intense" />
-            <span>熱く激しい刺激がほしい</span>
-          </label>
-          <label class="radio-card">
-            <input type="radio" name="mood" value="emotional" />
-            <span>切ない・エモい気分に浸りたい</span>
-          </label>
-          <label class="radio-card">
-            <input type="radio" name="mood" value="chill" />
-            <span>穏やかにリラックスしたい</span>
-          </label>
-        </div>
-      </div>
+      <!-- ジャケットパネル一覧 -->
+      <div id="album-grid" class="album-grid"></div>
 
-      <div class="form-group">
-        <div class="group-header">
-          <label class="group-title">3. インスト（歌詞なし）曲の聴取習慣</label>
-        </div>
-        <div class="radio-grid" id="inst-options">
-          <label class="radio-card">
-            <input type="radio" name="inst" value="high" checked />
-            <span>よく聴く</span>
-          </label>
-          <label class="radio-card">
-            <input type="radio" name="inst" value="low" />
-            <span>あまり聴かない（歌心のあるメロディ重視）</span>
-          </label>
-        </div>
-      </div>
-
-      <button id="btn-generate" class="primary-btn">ミックスプレイリストを生成</button>
+      <button id="btn-generate" class="primary-btn">この選曲でプレイリストを作成</button>
     </section>
 
     <!-- STEP 2: プレイリスト再生 ＆ 並列スライドパネル -->
@@ -72,7 +32,7 @@
         <div class="player-top">
           <button id="btn-back" class="ghost-btn">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-            条件を変更
+            選曲し直す
           </button>
           <span class="workspace-badge">一耳惚れMix プレイヤー</span>
         </div>
@@ -124,7 +84,7 @@
       <!-- スマホ表示用の背景オーバーレイ -->
       <div id="drawer-backdrop" class="drawer-backdrop"></div>
 
-      <!-- 右側：ぬっと出てくるゲーム詳細パネル（PCでは並列・スマホでは右ドロワー） -->
+      <!-- 右側：ぬっと出てくるゲーム詳細パネル -->
       <aside id="game-drawer" class="game-drawer" aria-label="ゲーム詳細情報">
         <div class="game-drawer-inner">
           <div class="drawer-header">
